@@ -15,6 +15,18 @@ $productFields = [
         'value' => $edit ? $target_product['name'] : ''
     ],
     [
+        'name' => 'category',
+        'id' => 'category',
+        'display' => 'Categoría',
+        'placeholder' => '',
+        'type' => 'select',
+        'size' => 8,
+        'required' => true,
+        'suspicious' => true,
+        'value' => $edit && $form ? $target_product['category_id'] : '',
+        'elements' => $form ? $display_categories : []
+    ],
+    [
         'name' => 'price',
         'display' => 'Precio',
         'placeholder' => 'Precio ($)',

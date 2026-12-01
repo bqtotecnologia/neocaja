@@ -12,7 +12,7 @@ $siacad = new SiacadModel();
 
 $absolutions = $absolution_model->GetAbsolutions();
 
-$periodNames = $siacad->GetperiodsAsDict();
+$periodNames = $siacad->GetperiodsAsDict(false);
 ?>
 
 <div class="row justify-content-center">

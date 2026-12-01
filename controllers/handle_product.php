@@ -45,7 +45,13 @@ if($error === ''){
         }else
             $error = 'El nombre del producto está repetido';
     }
-}    
+}
+
+if($error === ''){
+    $target_category = $product_model->GetCategoryById($cleanData['category']);
+    if($target_category === false)
+        $error = 'Categoría recibida no encontrada';
+}
 
 // Creating / updating the product
 if($error === ''){    
@@ -89,6 +95,7 @@ if($error === ''){
 
         $activeChanged = $cleanData['active'] !== $target_product['active'];
         $nameChanged = $cleanData['name'] !== $target_product['name'];
+        $categoryChanged = intval($cleanData['category']) !== intval($target_category['category_id']);
 
         $action = 'Actualizó el producto ' . $target_product['name'];
         if($nameChanged)

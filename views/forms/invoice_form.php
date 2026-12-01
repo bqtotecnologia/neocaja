@@ -243,13 +243,14 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                             <table class="table table-bordered border border-black">
                                 <thead class="text-center bg-theme text-white">
                                     <tr class="h4 m-0">
-                                        <th class="border border-black" colspan="5">Estado de cuenta en este periodo</th>
+                                        <th class="border border-black" colspan="6">Estado de cuenta en este periodo</th>
                                     </tr>
                                     <tr class="h5 m-0">
                                         <th class="border border-black">Mes</th>
                                         <th class="border border-black">Pagado</th>
                                         <th class="border border-black">Moroso</th>
                                         <th class="border border-black">Abonado</th>
+                                        <th class="border border-black">Absuelto</th>
                                         <th class="border border-black">Ver</th>
                                     </tr>
                                 </thead>

@@ -10,16 +10,27 @@ class ProductModel extends SQLModel
         pr.created_at as product_created_at,
         ph.id as history_id,
         ph.price,
-        ph.created_at as price_created_at
+        ph.created_at as price_created_at,
+        product_categories.id as category_id,
+        product_categories.name as category
         FROM
         products pr
+        INNER JOIN product_categories ON product_categories.id = pr.category
         LEFT JOIN product_history ph ON ph.product = pr.id AND ph.current = 1 ";
+
+    public $SELECT_CATEGORIES = "SELECT
+        product_categories.id,
+        product_categories.name,
+        product_categories.created_at
+        FROM
+        product_categories";
 
     public function CreateProduct($data){
         $name = $data['name'];
         $active = $data['active'];
+        $category = $data['category'];
 
-        $sql = "INSERT INTO products (name, active) VALUES ('$name', $active)";
+        $sql = "INSERT INTO products (name, active, category) VALUES ('$name', $active, $category)";
         $created = parent::DoQuery($sql);
 
         if($created === false) 
@@ -30,9 +41,31 @@ class ProductModel extends SQLModel
         return $result;
     }
 
+    public function CreateCategory($data){
+        $name = $data['name'];
+
+        $sql = "INSERT INTO product_categories (name) VALUES ('$name')";
+        return parent::DoQuery($sql);
+    }
+
     public function GetAllProducts(){
         $sql = $this->SELECT_TEMPLATE . " ORDER BY pr.name";
         return parent::GetRows($sql, true);
+    }
+
+    public function GetCategories(){
+        $sql = $this->SELECT_CATEGORIES . " ORDER BY product_categories.name";
+        return parent::GetRows($sql, true);
+    }
+
+    public function GetCategoryById($id){
+        $sql = $this->SELECT_CATEGORIES . " WHERE id = $id";
+        return parent::GetRow($sql);
+    }
+
+    public function GetCategoryByName($name){
+        $sql = $this->SELECT_CATEGORIES . " WHERE name = '$name'";
+        return parent::GetRow($sql);
     }
 
     public function GetActiveProducts(){
@@ -94,10 +127,23 @@ class ProductModel extends SQLModel
     public function UpdateProduct($id, $data){
         $name = $data['name'];
         $active = $data['active'];
+        $category = $data['category'];
 
         $sql = "UPDATE products SET
             name = '$name',
-            active = $active
+            active = $active,
+            category = '$category'
+            WHERE
+            id = $id";
+        
+        return parent::DoQuery($sql);
+    }
+
+    public function UpdateCategory($id, $data){
+        $name = $data['name'];
+
+        $sql = "UPDATE product_categories SET
+            name = '$name'
             WHERE
             id = $id";
         
@@ -148,9 +194,11 @@ class ProductModel extends SQLModel
     public function GetAvailableProductsOfStudent($cedula, $letter, $period, $global_vars){
         include_once 'invoice_model.php';
         include_once 'account_model.php';
+        include_once 'absolution_model.php';
 
         $invoice_model = new InvoiceModel();
         $account_model = new AccountModel();
+        $absolution_model = new AbsolutionModel();
 
         $period_id = $period['idperiodo'];
         $periodName = $period['nombreperiodo'];
@@ -160,6 +208,7 @@ class ProductModel extends SQLModel
         $foc = $this->GetProductByNameBeforeDate('FOC', $period['fechafin']);
 
         $target_account = $account_model->GetAccountByCedula($cedula, $letter);
+        $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period_id);
         $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
         if($scholarshipped){
             $monthlyPrice = $monthlyPrice - ($monthlyPrice * (floatval($target_account['scholarship_coverage']) / 100));
@@ -169,18 +218,22 @@ class ProductModel extends SQLModel
         
         $nonPaid = [];
         if($invoice_model->AccountPaidFOCOnPeriod($target_account['id'], $period_id) === false){
-            $to_add = [
-                'name' => $periodName . ' FOC',
-                'price' => floatval($foc['price']),
-                'code' => sha1($periodName . $cedula . 'F'),
-                'month' => null,
-                'period' => $periodName,
-            ];
-            array_push($nonPaid, $to_add);
+            // El estudiante no ha pagado FOC, vamos a ver si está absuelto de pagarlo
+            if(!in_array('FOC', $acquittedMonths)){
+                // No está absuelto de FOC
+                $to_add = [
+                    'name' => $periodName . ' FOC',
+                    'price' => floatval($foc['price']),
+                    'code' => sha1($periodName . $cedula . 'F'),
+                    'month' => null,
+                    'period' => $periodName,
+                ];
+                array_push($nonPaid, $to_add);
+            }
         }
             
         foreach($monthStates as $month => $value){
-            if($value['paid'] === 1)
+            if($value['paid'] === 1 || $value['acquitted'] === 1)
                 continue;
 
             $monthFinalPrice = $monthlyPrice;
@@ -211,8 +264,6 @@ class ProductModel extends SQLModel
             $to_add['price'] = $monthFinalPrice;
             $to_add['code'] = sha1($to_add['code']);
 
-            //$to_add['name'] .= ' ' . $periodName;
-            
             array_push($nonPaid, $to_add);
         }
         return $nonPaid;

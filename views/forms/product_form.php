@@ -14,18 +14,34 @@ if($edit){
         $error = $id;
 }
 
-if($error === '' && $edit){
+if($error === ''){
     include_once '../../models/product_model.php';
     $product_model = new ProductModel();
-    $target_product = $product_model->GetProduct($id);
-    if($target_product === false)
-        $error = 'Producto no encontrado';
+
+    if($edit){
+        $target_product = $product_model->GetProduct($id);
+        if($target_product === false)
+            $error = 'Producto no encontrado';
+    }
 }
 
 if($error !== ''){
     header("Location: $base_url/views/tables/search_product.php?error=$error");
     exit;
 }
+
+$categories = $product_model->GetCategories();
+$display_categories = [];
+
+foreach($categories as $category){
+    $to_add = [
+        'value' => $category['id'],
+        'display' => $category['name']
+    ];
+
+    array_push($display_categories, $to_add);
+}
+
 
 include_once '../common/header.php';
 include_once '../../utils/FormBuilder.php';

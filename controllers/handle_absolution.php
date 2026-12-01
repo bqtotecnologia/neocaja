@@ -86,7 +86,7 @@ if($error === ''){
 }
 
 if($error === ''){
-    $exists = $absolution_model->GetAbsolutionOfStudentOfPeriod($target_account['id'], $target_period['idperiodo']);
+    $exists = $absolution_model->StudentHasAbsolutionOnPeriod($target_account['id'], $target_period['idperiodo']);
 
     if($exists !== false){
         if($edit){
@@ -171,13 +171,12 @@ if($error === ''){
         $action = 'Creo el absolución del estudiante ' . $target_account['names'] . ' ' . $target_account['surnames'] . ' de cédula: ' . $target_account['cedula_letter'] . $target_account['cedula'];
         $action .= '. Y los siguientes conceptos: ';
         foreach($new_concepts as $concept){
-            $action .= $concept . ', ';            
+            $action .= $concept . ', ';        
         }
         $action = trim($action, ', ');
     }
     $absolution_model->CreateBinnacle($_SESSION['neocaja_id'], $action);
 }
-
 
 if($error === ''){    
     if($edit)

@@ -407,11 +407,13 @@ class InvoiceModel extends SQLModel
         include_once 'account_model.php';
         include_once 'siacad_model.php';
         include_once 'period_range_model.php';
+        include_once 'absolution_model.php';
 
         $global_model = new GlobalVarsModel();
         $siacad = new SiacadModel();
         $account_model = new AccountModel();
         $period_range_model = new PeriodRangeModel();
+        $absolution_model = new AbsolutionModel();
 
         $target_period = $siacad->GetPeriodoById($periodId);
         $target_account = $account_model->GetAccount($id);
@@ -433,7 +435,9 @@ class InvoiceModel extends SQLModel
                 $newMonthName = $this->month_translate[strval($newMonthNumber)];
                 array_unshift($periodMonths, $newMonthName);
             }
-        }      
+        }
+        
+        $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $target_period['idperiodo']);
 
         $sql = "SELECT
             products.name as product,
@@ -466,6 +470,7 @@ class InvoiceModel extends SQLModel
                 'paid' => 0,
                 'debt' => 0,
                 'partial' => 0,
+                'acquitted' => 0
             ];
         }
         
@@ -536,8 +541,12 @@ class InvoiceModel extends SQLModel
             
             if(array_key_exists('Abono Mensualidad', $value['concepts'])){
                 // Abonó al mes
-                //echo 'Mes abonado: ' . $key . '<br>';
                 $result[$key]['partial'] = 1;
+            }
+
+            if(in_array(strval($currentMonthNumber), $acquittedMonths)){
+                // El estudiante está absuelto en ese mes
+                $result[$key]['acquitted'] = 1;
             }
         }
         
@@ -555,23 +564,24 @@ class InvoiceModel extends SQLModel
         include_once 'product_model.php';
         include_once 'account_model.php';
         include_once 'period_range_model.php';
+        include_once 'absolution_model.php';
 
         $siacad = new SiacadModel();
         $global_vars_model = new GlobalVarsModel();
         $product_model = new ProductModel();
         $account_model = new AccountModel();
         $period_range_model = new PeriodRangeModel();
+        $absolution_model = new AbsolutionModel();
 
         $global_vars = $global_vars_model->GetGlobalVars(true);
-        $target_period = $siacad->GetPeriodoById($periodId);
-        
+        $target_period = $siacad->GetPeriodoById($periodId);        
         $monthly = $product_model->GetProductByNameBeforeDate('Mensualidad', $target_period['fechafin']);
         $foc = $product_model->GetProductByNameBeforeDate('FOC', $target_period['fechafin']);
 
         $monthlyPrice = floatval($monthly['price']);
         $focPrice = floatval($foc['price']);
 
-        $target_account = $account_model->GetAccount($id);
+        $target_account = $account_model->GetAccount($id);        
         $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
         if($scholarshipped){
             $monthlyPrice = $monthlyPrice - ($monthlyPrice * (floatval($target_account['scholarship_coverage']) / 100));
@@ -596,6 +606,8 @@ class InvoiceModel extends SQLModel
                 array_unshift($array_months, $firstMonth);
             }
         }
+
+        $acquittedMonths =  $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $periodId);
         
         $timezone = new DateTimeZone('America/Caracas');
         $start_date = new DateTime($target_period['fechainicio'], $timezone);
@@ -645,7 +657,7 @@ class InvoiceModel extends SQLModel
         ];
 
         foreach($accountState as $month => $value){
-            if($value['paid'] === 0 && in_array($month, $finalMonths))
+            if(($value['paid'] === 0 || $value['acquitted'] === 0) && in_array($month, $finalMonths))
                 $cleanState[$month] = $value;
         }
         
@@ -669,12 +681,17 @@ class InvoiceModel extends SQLModel
 
             $monthly_debt = $monthlyPrice;
             
-            if($monthValue['partial'] === 0)
-                $debt_data['months']['total'] += $monthly_debt;
+            if(in_array(intval($month), $acquittedMonths)){
+                $monthly_debt = 0;
+            }
             else{
-                $monthly_debt -= floatval($monthValue['concepts']['Abono Mensualidad']);
-                $debt_data['months']['total'] += $monthly_debt;
-            }    
+                if($monthValue['partial'] === 0)
+                    $debt_data['months']['total'] += $monthly_debt;
+                else{
+                    $monthly_debt -= floatval($monthValue['concepts']['Abono Mensualidad']);
+                    $debt_data['months']['total'] += $monthly_debt;
+                }    
+            }
 
             $debt_data['months']['detail'][$monthName] = $monthly_debt;
 
@@ -709,6 +726,9 @@ class InvoiceModel extends SQLModel
 
         if($this->AccountPaidFOCOnPeriod($target_account['id'], $periodId) === false)
             $debt_data['foc'] = $focPrice;
+        
+        if(in_array('FOC', $acquittedMonths))
+            $debt_data['foc'] = 0;
 
         return $debt_data;
     }

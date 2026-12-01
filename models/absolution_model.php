@@ -12,10 +12,12 @@ class AbsolutionModel extends SQLModel
         absolutions.id,
         absolutions.period,
         absolutions.reason,
-        absolutions.created_at
+        absolutions.created_at,
+        MAX(absolution_details.created_at) as last_updated
         FROM
         accounts
-        INNER JOIN absolutions ON absolutions.account = accounts.id";
+        INNER JOIN absolutions ON absolutions.account = accounts.id
+        LEFT JOIN absolution_details ON absolution_details.absolution = absolutions.id";
 
     public $SELECT_ABSOLUTION_DETAILS = "SELECT
         absolution_details.id,
@@ -42,42 +44,25 @@ class AbsolutionModel extends SQLModel
     }
 
     public function GetAbsolutions(){
-        $sql = $this->SELECT_ABSOLUTION . " ORDER BY accounts.surnames, accounts.names";
+        $sql = $this->SELECT_ABSOLUTION . " GROUP BY absolutions.id ORDER BY accounts.surnames, accounts.names";
         return parent::GetRows($sql, true);
     }
 
-    // Retorna todos los clientes absueltos, ya sea de FOC o de mensualidades.
-    public function GetAllAcquittedAccounts(){
-        $absolutions = $this->GetAcquittedMonths();
-        $acquitted_focs = $this->GetAcquittedMonths();
+    /**
+     * Retorna un array con los conceptos absueltos de un estudiante según su id y periodo
+     */
+    public function GetAcquittedMonthsOfStudent($id, $period){
+        $sql = $this->SELECT_ABSOLUTION_DETAILS . " 
+            INNER JOIN accounts ON accounts.id = absolutions.account
+            WHERE
+            accounts.id = $id AND
+            absolutions.period = $period";
+
+        $concepts = parent::GetRows($sql, true);
 
         $result = [];
-        foreach($absolutions as $acquitted_month){
-            if(!isset($result[$acquitted_month['cedula']])){
-                $result[$acquitted_month['cedula']] = $acquitted_month;
-                $result[$acquitted_month['cedula']]['acquitted']  = [];
-            }
-
-            $to_add = [
-                'id' => $acquitted_month['id'],
-                'concept' => $this->month_translate[$acquitted_month['month']]
-            ];
-
-            array_push($result[$acquitted_month['cedula']]['acquitted'], $to_add);
-        }
-
-        foreach($acquitted_focs as $acquitted_foc){
-            if(!isset($result[$acquitted_foc['cedula']])){
-                $result[$acquitted_foc['cedula']] = $acquitted_foc;
-                $result[$acquitted_foc['cedula']]['acquitted']  = [];
-            }
-
-            $to_add = [
-                'id' => $acquitted_foc['id'],
-                'concept' => 'FOC'
-            ];
-
-            array_push($result[$acquitted_foc['cedula']]['acquitted'], $to_add);
+        foreach($concepts as $concept){
+            array_push($result, $concept['concept']);
         }
 
         return $result;
@@ -87,18 +72,33 @@ class AbsolutionModel extends SQLModel
      * Recibe un id de cuenta, concepto de absolvencia y periodo para retornar si el estudiante ya tiene absuelta dicho concepto
      */
     public function GetAbsolutionOfStudentOfPeriod($account, $period){
-        $sql = $this->SELECT_ABSOLUTION . " WHERE accounts.id = $account AND absolutions.period = $period";
+        $sql = $this->SELECT_ABSOLUTION . " WHERE 
+            accounts.id = $account AND 
+            absolutions.period = $period 
+            GROUP BY absolutions.id";
+
         return parent::GetRow($sql);
     }
 
-    public function GetAcquittedMonths(){
-        $sql = $this->SELECT_ABSOLUTION . " GROUP BY accounts.id, absolutions.id, absolutions.month ORDER BY accounts.surnames, accounts.names";
-        return parent::GetRows($sql, true);
-    }
+    public function StudentHasAbsolutionOnPeriod($account, $period){
+        $sql = "SELECT
+            accounts.id as account_id,
+            accounts.cedula_letter,
+            accounts.cedula,
+            CONCAT(accounts.surnames, ' ', accounts.names) as fullname,
+            absolutions.id,
+            absolutions.period,
+            absolutions.reason,
+            absolutions.created_at
+            FROM
+            accounts
+            INNER JOIN absolutions ON absolutions.account = accounts.id WHERE 
+            accounts.id = $account AND 
+            absolutions.period = $period
+            GROUP BY
+            absolutions.id";
 
-    public function GetAcquittedFOCs(){
-        $sql = $this->SELECT_ACQUITTED_FOC . " GROUP BY accounts.id, acquitted_focs.id ORDER BY accounts.surnames, accounts.names";
-        return parent::GetRows($sql, true);
+        return parent::GetRow($sql);
     }
 
     public function GetAbsolutionConcepts($id){

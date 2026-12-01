@@ -124,7 +124,26 @@
             partialSymbol.classList.add('text-danger')
         }
         invoicePartialCol.appendChild(partialSymbol)
+
+        // Acquitted column
+        var invoiceAcquittedCol = document.createElement('td')
+        AddBorderToTD(invoiceAcquittedCol)
+        AddInvoiceClassToTD(invoiceAcquittedCol)
+        var acquittedSymbol = document.createElement('i')
+        acquittedSymbol.classList.add('fa')
         
+        if(invoice.acquitted === 1){
+            acquittedSymbol.classList.add('fa-check')
+            acquittedSymbol.classList.add('text-success')
+        }
+        else{
+            acquittedSymbol.classList.add('fa-close')
+            acquittedSymbol.classList.add('text-danger')
+        }
+        invoiceAcquittedCol.appendChild(acquittedSymbol)
+
+
+        // See invoice column
         var seeCol = document.createElement('td')
         if(invoice.invoice !== undefined){
             seeCol = document.createElement('td')
@@ -147,6 +166,7 @@
         row.appendChild(invoicePaidCol)
         row.appendChild(invoiceDebtCol)
         row.appendChild(invoicePartialCol)
+        row.appendChild(invoiceAcquittedCol)
         row.appendChild(seeCol)
         
         invoiceTable.appendChild(row)

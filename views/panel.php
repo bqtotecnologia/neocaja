@@ -3,7 +3,7 @@ $admitted_user_types = ['Cajero', 'Supervisor', 'Estudiante', 'Super', 'SENIAT',
 include_once '../utils/validate_user_type.php';
 include_once '../utils/Auth.php';
 
-if(Auth::UserLevelIn(['Cajero', 'Super'])){
+if(Auth::UserLevelIn(['Cajero', 'Super', 'Administrador'])){
     // Verificamos si la tasa del día de hoy ya está puesta
     include_once '../models/coin_model.php';
     $coin_model = new CoinModel();
@@ -141,6 +141,7 @@ include_once 'common/header.php';
                                             <th class="border border-black">Pagado</th>
                                             <th class="border border-black">Moroso</th>
                                             <th class="border border-black">Abonado</th>
+                                            <th class="border border-black">Absuelto</th>
                                         </tr>
                                     </thead>
                                     <tbody id="invoice-table">
@@ -155,6 +156,9 @@ include_once 'common/header.php';
                                                 </td>
                                                 <td class="p-1 border border-black bg-white">
                                                     <i class="fa text-<?= $state['partial'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
+                                                </td>
+                                                <td class="p-1 border border-black bg-white">
+                                                    <i class="fa text-<?= $state['acquitted'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
                                                 </td>
                                             </tr>                                    
                                         <?php } ?>

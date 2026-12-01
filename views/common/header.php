@@ -83,7 +83,7 @@
                     <?php if(Auth::UserLevelIn(['Cajero', 'Super', 'SENIAT', 'Administrador'])){ ?>
                       <li><a><i class="fa fa-book"></i> Facturas <span class="fa fa-chevron-down"></span></a>
                         <ul class="nav child_menu">
-                          <?php if(Auth::UserLevelIn(['Cajero', 'Super'])){ ?>
+                          <?php if(Auth::UserLevelIn(['Cajero', 'Super', 'Administrador'])){ ?>
                             <li><a href="<?= $base_url ?>/views/forms/invoice_form.php">Crear factura</a></li>
                           <?php } ?>
                           <li><a href="<?= $base_url ?>/views/tables/search_invoices_of_today.php">Facturas de hoy</a></li>
@@ -131,6 +131,10 @@
                             <li><a href="<?= $base_url ?>/views/forms/product_form.php">Crear producto</a></li>
                           <?php } ?>
                           <li><a href="<?= $base_url ?>/views/tables/search_product.php">Ver productos</a></li>
+                          <?php if(Auth::UserLevelIn(['Cajero', 'Super', 'Administrador'])){ ?>
+                            <li><a href="<?= $base_url ?>/views/forms/category_form.php">Crear categoría</a></li>
+                          <?php } ?>
+                          <li><a href="<?= $base_url ?>/views/tables/search_category.php">Ver categoría</a></li>
                         </ul>
                       </li>
 
