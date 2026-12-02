@@ -36,7 +36,7 @@ include '../../views/common/header.php';
 
 <div class="row justify-content-center">
     <div class="col-12 text-center">
-        <h1 class="h1 text-black">Tus facturas de este periodo</h1>
+        <h1 class="h1 text-black">Tus facturas de este periodo <?= $current_period['nombreperiodo'] ?></h1>
     </div>
 
     <div class="col-12 row justify-content-center px-4">

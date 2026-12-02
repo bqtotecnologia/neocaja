@@ -67,7 +67,7 @@ include '../../views/common/header.php';
     </div>
 
 
-    <?php if(!in_array($_SESSION['neocaja_rol'], ['Estudiante', 'SENIAT']) ) { ?>
+    <?php if(!in_array($_SESSION['neocaja_rol'], ['SENIAT']) ) { ?>
         <div class="row col-12 mb-5 justify-content-around">
             <a class="mx-3" target="_blank" href="<?= $base_url . '/views/exports/export_invoice_as_pdf.php?id=' . $target_invoice['id'] ?>">
                 <button class="btn btn-success">

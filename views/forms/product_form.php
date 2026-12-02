@@ -22,6 +22,8 @@ if($error === ''){
         $target_product = $product_model->GetProduct($id);
         if($target_product === false)
             $error = 'Producto no encontrado';
+        else
+            $deletable = $product_model->ProductIsDeletable($id);
     }
 }
 
@@ -42,6 +44,14 @@ foreach($categories as $category){
     array_push($display_categories, $to_add);
 }
 
+if($edit){
+    if(
+        strpos($target_product['name'], 'Mensualidad') !== false
+        ||
+        strpos($target_product['name'], 'FOC') !== false
+        )
+            $deletable = false;
+}
 
 include_once '../common/header.php';
 include_once '../../utils/FormBuilder.php';
@@ -67,6 +77,19 @@ $formBuilder = new FormBuilder(
     <div class="col-12 justify-content-center px-5 mt-4">            
         <?php $formBuilder->DrawForm(); ?>
     </div>
+
+    <?php if($edit) { ?>
+        <?php if($deletable) { ?>
+            <div class="row col-12 m-0 p-0 justify-content-center my-4">
+                <form class="confirm-form" method="POST" action="../../controllers/delete_product.php">
+                    <input type="hidden" name="id" value="<?= $target_product['id'] ?>">
+                    <button class="btn btn-danger">
+                        Borrar producto
+                    </button>
+                </form>
+            </div>
+        <?php } ?>
+    <?php } ?>
 </div>
 
 

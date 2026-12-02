@@ -1,8 +1,9 @@
-<table class="table table-striped col-12 datatable-date-3-4">
+<table class="table table-striped col-12 datatable-date-4-5">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center">Nº</th>
             <th class="text-center">Nombre</th>
+            <th class="text-center">Categoría</th>
             <th class="text-center">Precio($)</th>
             <th class="text-center">Fecha de creación</th>
             <th class="text-center">Fecha del precio</th>
@@ -19,6 +20,7 @@
             <tr class="h6">
                 <td class="align-middle text-center"><?php echo $count; $count++; ?></td>
                 <td class="align-middle text-center"><?= $product['name'] ?></td>
+                <td class="align-middle text-center"><?= $product['category'] ?></td>
                 <td class="align-middle text-center"><?= $product['price'] ?></td>
                 <td class="align-middle text-center"><?= $product['product_created_at'] ?></td>
                 <td class="align-middle text-center"><?= $product['price_created_at'] ?></td>

@@ -321,7 +321,9 @@ class InvoiceModel extends SQLModel
             inv.created_at,
             CONCAT(accounts.surnames, ' ', accounts.names, ' ') as account_fullname,
             accounts.cedula,
-            inv.observation
+            inv.observation,
+            inv.invoice_state,
+            inv.rate_date
             FROM
             invoices inv
             INNER JOIN account_history ON account_history.id = inv.account 
@@ -347,6 +349,20 @@ class InvoiceModel extends SQLModel
         $sql = $this->SINGLE_SELECT_TEMPLATE . "
             WHERE 
             accounts.id = $account
+            GROUP BY
+            invoices.id
+            ORDER BY
+            invoices.created_at DESC";
+
+
+        return parent::GetRows($sql, true);
+    }
+
+    public function GetAvailableInvoicesOfAccount($account){
+        $sql = $this->SINGLE_SELECT_TEMPLATE . "
+            WHERE 
+            accounts.id = $account AND
+            invoices.invoice_state = 'Activa'
             GROUP BY
             invoices.id
             ORDER BY

@@ -54,7 +54,11 @@ $periods = $siacad->GetPeriodsByIdList($periods);
 
 <div class="row justify-content-center">
     <div class="col-12 text-center">
-        <h1 class="h1 text-black">Buscar facturas por periodo</h1>
+        <h1 class="h1 text-black">
+            <?=  isset($target_period) ? ('Facturas del periodo ' . $target_period['nombreperiodo']) : 'Buscar facturas por periodo' ?>
+            
+
+        </h1>
     </div>    
     <div class="col-12 row justify-content-center px-4">
         <form class="col-12 row justify-content-center x_panel" method="POST" action="<?= $base_url ?>/views/tables/search_invoices_by_period.php">

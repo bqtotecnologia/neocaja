@@ -1,5 +1,5 @@
 <?php 
-$admitted_user_types = ['Cajero', 'Super', 'Administrador'];
+$admitted_user_types = ['Cajero', 'Super', 'Administrador', 'Estudiante'];
 include_once '../../utils/validate_user_type.php';
 include_once '../../utils/Validator.php';
 include_once '../../utils/months_data.php';
@@ -27,18 +27,31 @@ if($error === ''){
         $target_credit_note = $invoice_model->GetCreditNoteOfInvoice($id);
     }
 }
+if($error === ''){
+    include_once '../../models/account_model.php';
+    $account_model = new AccountModel();
+
+    if($_SESSION['neocaja_rol'] === 'Estudiante'){
+        $student = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
+        if(intval($student['id']) !== intval($target_invoice['account_id'])){
+            $error = 'La factura seleccionada no le pertenece';
+        }
+    }
+}
 
 if($error !== ''){
-    header("Location: $base_url/views/tables/search_invoices_of_today.php?error=$error");
+    if($_SESSION['neocaja_rol'] === 'Estudiante')
+        header("Location: $base_url/views/panel.php?error=$error");
+    else
+        header("Location: $base_url/views/tables/search_invoices_of_today.php?error=$error");
     exit;
 }
 
-include_once '../../models/account_model.php';
+
 include_once '../../models/siacad_model.php';
 include_once '../../models/coin_model.php';
 include_once '../../models/selfdata_model.php';
 
-$account_model = new AccountModel();
 $siacad = new SiacadModel();
 $coin_model = new CoinModel();
 $self_data_model = new SelfDataModel();

@@ -30,7 +30,7 @@ $current_period = $siacad->GetCurrentPeriodo();
 
 include '../../views/common/header.php';
 
-$invoices = $invoice_model->GetInvoicesOfAccount($target_account['id']);
+$invoices = $invoice_model->GetAvailableInvoicesOfAccount($target_account['id']);
 ?>
 
 <div class="row justify-content-center">

@@ -19,14 +19,22 @@ if($error === '' && $edit){
     include_once '../../models/product_model.php';
     $product_model = new ProductModel();
     $target_category = $product_model->GetCategoryById($id);
-    if($target_category === false){
+    if($target_category === false)
         $error = 'Categoría no encontrado';
+    else{
+        $products = $product_model->GetProductsOfCategory($id);
+        $deletable = count($products) === 0;
     }
 }
 
 if($error !== ''){
     header("Location: $base_url/views/tables/search_category.php?error=$error");
     exit;
+}
+
+if($edit){
+    if(strpos($target_category['name'], 'Mensualidad') !== false)
+        $deletable = false;
 }
 
 include_once '../common/header.php';
@@ -52,6 +60,19 @@ $formBuilder = new FormBuilder(
     <div class="col-12 justify-content-center px-5 mt-4">            
         <?php $formBuilder->DrawForm(); ?>
     </div>
+
+    <?php if($edit) { ?>
+        <?php if($deletable) { ?>
+            <div class="row col-12 m-0 p-0 justify-content-center my-4">
+                <form class="confirm-form" method="POST" action="../../controllers/delete_category.php">
+                    <input type="hidden" name="id" value="<?= $target_category['id'] ?>">
+                    <button class="btn btn-danger">
+                        Borrar categoría
+                    </button>
+                </form>
+            </div>
+        <?php } ?>
+    <?php } ?>
 </div>
 
 <?php include_once '../common/footer.php'; ?>

@@ -36,6 +36,23 @@ $('.datatable-date-3-4').DataTable({
     
 }); 
 
+$('.datatable-date-4-5').DataTable({    
+    language: spanish,
+    dom: "Blfrtip",
+        buttons: [
+            {
+                extend: "excel",
+                className: "btn-sm"
+            },
+        ],
+    columnDefs: [{
+        targets: [4,5],
+        render: $.fn.dataTable.render.moment('YYYY-MM-DD HH:mm:ss', 'DD/MM/YYYY HH:mm:ss')
+      }],
+    responsive: true
+    
+}); 
+
 $('.datatable-date-2').DataTable({    
     language: spanish,
     dom: "Blfrtip",

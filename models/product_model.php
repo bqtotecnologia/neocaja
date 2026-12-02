@@ -53,6 +53,11 @@ class ProductModel extends SQLModel
         return parent::GetRows($sql, true);
     }
 
+    public function GetProductsOfCategory($id){
+        $sql = $this->SELECT_TEMPLATE . " WHERE pr.category = $id";
+        return parent::GetRows($sql, true);
+    }
+
     public function GetCategories(){
         $sql = $this->SELECT_CATEGORIES . " ORDER BY product_categories.name";
         return parent::GetRows($sql, true);
@@ -267,5 +272,21 @@ class ProductModel extends SQLModel
             array_push($nonPaid, $to_add);
         }
         return $nonPaid;
+    }
+
+    public function ProductIsDeletable($id){
+        $sql = "SELECT * FROM concepts WHERE product = $id";
+        $exists = parent::GetRows($sql, true);
+        return count($exists) === 0;
+    }
+
+    public function DeleteProduct($id){
+        $sql = "DELETE FROM products WHERE id = $id";
+        return parent::DoQuery($sql);
+    }
+
+    public function DeleteCategory($id){
+        $sql = "DELETE FROM product_categories WHERE id = $id";
+        return parent::DoQuery($sql);
     }
 }
