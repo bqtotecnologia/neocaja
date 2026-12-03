@@ -1,14 +1,4 @@
 <script>
-    function GetProductByCode(code){
-        var targetProduct = null
-        productList.forEach((product) => {
-            if(product.code === code)
-                targetProduct = product
-        })
-
-        return targetProduct
-    }
-
     function ProductInCart(product){
         var inCart = false
         selectedProducts.forEach((cartProduct) => {

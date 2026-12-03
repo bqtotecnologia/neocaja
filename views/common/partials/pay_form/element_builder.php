@@ -199,14 +199,17 @@
 
     function ShowProductSelecting(){
         ScrollToBegin()
-        dateContainer.classList.add('disappear')
+        //dateContainer.classList.add('disappear')
 
-        productContainer.classList.add('appear')
-        productContainer.classList.remove('my-hidden')
-        cartContainer.classList.add('appear')
-        cartContainer.classList.remove('my-hidden')
-        proceedContainer.classList.add('appear')
-        proceedContainer.classList.remove('my-hidden')
+        productSelectingContainer.classList.remove('d-none')
+        productSelectingContainer.classList.add('spawn-soft-slide-down-long')
+        
+        /*
+        cartContainer.classList.add('spawn-soft-slide-down-long')
+        cartContainer.classList.remove('d-none')
+        proceedContainer.classList.add('spawn-soft-slide-down-long')
+        proceedContainer.classList.remove('d-none')
+        */
     }
 
     function ShowCheckout(){

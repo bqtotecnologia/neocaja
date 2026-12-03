@@ -5,6 +5,27 @@
         cartTable.innerHTML = ''
     }
 
+    function CleanSelectedProduct(){
+        $('#product-select').val('').trigger('change')
+        selectedProductBsContainer.classList.add('d-none')
+        selectedProductBs.innerHTML = ''
+    }
+
+    function DisplayProductPrice(usdPrice){
+        selectedProductBsContainer.classList.remove('d-none')
+        selectedProductBs.innerHTML = GetPrettyCiphers(usdPrice * usdValue)
+    }
+
+    function ProductSelecting(e){
+        if(e.target.value === '')
+            return
+
+        var idx = e.target.value
+        const selectedProduct = productList[idx]
+        console.log(usdValue)
+        DisplayProductPrice(selectedProduct.price)   
+    }
+
     function SelectProduct(element){
         if(proceedToPay)
             return
@@ -54,10 +75,11 @@
 
     async function CheckUSDRateOfDay(){
         date = dateInput.value
+        usdRateContainer.classList.add('d-none')
         error = ''
         
         if(date === '')
-            error = 'Por favor, escoja la fecha en la que hizo o realizará la transacción.'
+            return
 
         var splits = date.split('-')
         var today = new Date();
@@ -77,23 +99,17 @@
         }
 
         var fetchResult = await FetchUSDValueOfDay(date)
+
         if(typeof fetchResult !== "string"){
             fixedRateDate = splits[2] + '/' + splits[1] + '/' + splits[0]
-            Swal.fire({
-                title: "¿Es esta la fecha correcta?",
-                icon:'question',
-                html: fixedRateDate,
-                showDenyButton: true,
-                confirmButtonText: "Sí",
-                denyButtonText: "No"
-                }).then((result) => {
-                if (result.isConfirmed) {
-                    rateDate = date                    
-                    usdValue = parseFloat(fetchResult['data'])
-                    checkoutInputContainer.appendChild(CreateHiddenInput('date', rateDate))
-                    ShowProductSelecting()
-                }
-            });
+            rateDate = date                    
+            usdValue = parseFloat(fetchResult['data'])
+            checkoutInputContainer.appendChild(CreateHiddenInput('date', rateDate))
+            ShowProductSelecting()
+            usdRateLabel.innerHTML = usdValue
+            usdRateContainer.classList.remove('d-none')
+            usdRateContainer.classList.add('spawn-soft-slide-down-long')
+            productSelectingContainer.classList.remove('d-none')
         }
     }
 </script>

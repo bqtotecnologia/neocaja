@@ -6,6 +6,7 @@ class ProductModel extends SQLModel
     private $SELECT_TEMPLATE = "SELECT 
         pr.id,
         pr.name,
+        pr.remotable,
         pr.active,
         pr.created_at as product_created_at,
         ph.id as history_id,
@@ -86,6 +87,22 @@ class ProductModel extends SQLModel
     public function GetProductByName($name){
         $sql = $this->SELECT_TEMPLATE . " WHERE pr.name = '$name'";
         return parent::GetRow($sql);
+    }
+
+    public function GetRemotableProducts(){
+        $sql = $this->SELECT_TEMPLATE . " WHERE pr.remotable = 1 GROUP BY pr.id ORDER BY pr.name";
+        return parent::GetRows($sql, true);
+    }
+
+    public function GetRemotableProductsAsList(){
+        $products = $this->GetRemotableProducts();
+
+        $result = [];
+        foreach($products as $product){
+            $result[$product['name']] = intval($product['id']);
+        }
+
+        return $result;
     }
 
     public function GetProductByNameBeforeDate($name, $date){
@@ -194,6 +211,102 @@ class ProductModel extends SQLModel
         }
 
         return $result;
+    }
+
+    public function GetPayableProductsOfStudent($target_account, $periods){
+        include_once 'invoice_model.php';
+        $invoice_model = new InvoiceModel();
+
+        $productDict = $this->GetRemotableProductsAsList();
+        $productList = [];
+        $periods = array_reverse($periods);
+        foreach($periods as $period){
+            $debt = $invoice_model->GetDebtOfAccountOfPeriod($target_account['id'], $period['idperiodo']);
+            $fullMonthPrice = $debt['monthly_price'];
+
+            $monthNames = [];
+            foreach($debt['months']['detail'] as $month => $price)
+                array_push($monthNames, $month);
+
+            $to_add = [];
+
+            // Primero el FOC
+            if($debt['foc'] > 0){
+                $productName = 'FOC';
+                
+                $to_add = [
+                    'id' => $productDict[$productName],
+                    'price' => $debt['foc'],
+                    'period' => $period['nombreperiodo'],
+                    'month' => '',
+                    'name' => $productName,
+                    'simple' => 0
+                ];
+                array_push($productList, $to_add);
+                $to_add = [];
+            }
+
+            foreach($monthNames as $month){   
+                // Luego las diferencias de mensualidad
+                if(isset($debt['retard']['detail'][$month])){
+                    $retardPrice = $debt['retard']['detail'][$month];
+                    $productName = 'Diferencia Mensualidad';
+                    $to_add = [
+                        'id' => $productDict[$productName],
+                        'price' => $retardPrice,
+                        'period' => $period['nombreperiodo'],
+                        'month' => $month,
+                        'name' => $productName,
+                        'simple' => 0
+                    ];
+                    array_push($productList, $to_add);
+                    $to_add = [];
+                }
+
+                // Luego las mensualidades y saldo mensualidad
+                $monthPrice = $debt['months']['detail'][$month];
+                if($monthPrice < $fullMonthPrice)
+                    $productName = 'Saldo Mensualidad';
+                else
+                    $productName = 'Mensualidad';
+
+                $to_add = [
+                    'id' => $productDict[$productName],
+                    'price' => $monthPrice,
+                    'period' => $period['nombreperiodo'],
+                    'month' => $month,
+                    'name' => $productName,
+                    'simple' => 0
+                ];
+
+                array_push($productList, $to_add);
+                $to_add = [];
+            }
+        }
+
+        // Se añaden los productos ajenos a mensualidades y FOC
+        $remotable = $this->GetRemotableProducts();
+        foreach($remotable as $pr){
+            // Ignoramos las mensualidades y el FOC
+            if(
+                strpos($pr['name'], 'Mensualidad') !== false ||
+                strpos($pr['name'], 'FOC') !== false
+            )
+                continue;
+
+            $to_add = [
+                'id' => $pr['id'],
+                'price' => floatval($pr['price']),
+                'period' => '',
+                'month' => '',
+                'name' => $pr['name'],
+                'simple' => 1
+            ];
+            array_push($productList, $to_add);
+            $to_add = [];
+        }
+        
+        return $productList;
     }
 
     public function GetAvailableProductsOfStudent($cedula, $letter, $period, $global_vars){

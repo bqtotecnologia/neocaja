@@ -1,7 +1,6 @@
 <?php
 $admitted_user_types = ['Estudiante'];
 include_once '../../utils/validate_user_type.php';
-include_once '../../utils/Auth.php';
 
 $error = '';
 include_once '../../models/siacad_model.php';
@@ -10,16 +9,6 @@ $siacad = new SiacadModel();
 $is_active = $siacad->StudentIsActive($_SESSION['neocaja_cedula']);
 if(!$siacad){
     $error = 'Usted no es un estudiante activo en este periodo.';
-}
-
-if($error === ''){
-    include_once '../../models/product_model.php';
-    $product_model = new ProductModel();
-
-    $periodProducts = $product_model->GetAllAvailableProductsOfStudent($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
-
-    if($periodProducts === [])
-        $error = 'Usted no tiene ningún pago pendiente';
 }
 
 if($error !== ''){
@@ -33,16 +22,24 @@ include_once '../../models/global_vars_model.php';
 include_once '../../models/transfers_model.php';
 include_once '../../models/mobile_payments_model.php';
 include_once '../../models/coin_model.php';
+include_once '../../models/product_model.php';
+include_once '../../models/account_model.php';
 
 
 $global_vars_model = new GlobalVarsModel();
 $transfers_model = new TransfersModel();
 $mobile_payments_model = new MobilePaymentsModel();
 $coin_model = new CoinModel();
+$product_model = new ProductModel();
+$account_model = new AccountModel();
 
-$usdValue = $coin_model->GetCoinByName('Dólar');
+$target_account = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
+$periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
+$reversed_periods = array_reverse($periods);
 
+$payableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periods);
 
+/*
 $periodNames = '';
 
 foreach($periodProducts as $period => $products){
@@ -52,84 +49,110 @@ foreach($periodProducts as $period => $products){
 $periodNames = trim($periodNames, ', ');
 
 $periods = $siacad->GetPeriodsByNames($periodNames);
-    
+*/
+
 $global_vars = $global_vars_model->GetGlobalVars(true);
 $transfers = $transfers_model->GetActiveTransfers();
 $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
 ?>
 
-<main class="row col-12 m-0 p-0 justify-content-center align-items-start animated">
+<main class="row col-12 m-0 p-0 justify-content-center align-items-start">
 
     <section class="row m-0 p-0 col-12 text-center mb-5">
         <div class="col-12 m-0 p-2" >
-            <h1 class="h1 text-black">Registro de pago remoto</h1>
+            <h1 class="h1 text-black">Registrar pago remoto</h1>
         </div>
     </section>
 
-    <div class="x_panel row col-12 m-0 p-2 align-items-center animated">
-        <section class="row col-12 m-0 p-2 align-items-center animated" id="date-container">
-            <div class="row col-12 m-0 p-0 mb-2 h5 align-items-center">
-                <label class="col-12 col-lg-6 text-center text-lg-right m-0 align-middle" for="pay-date">Fecha del pago</label>
-                <input class="col-12 col-lg-3 form-control h-auto" id="pay-date" name="pay-date" type="date" max="<?= date('Y-m-d') ?>">
-            </div>
-            <div class="row col-12 m-0 p-0 h5 align-items-center justify-content-center">
-                <button class="btn btn-success" onclick="CheckUSDRateOfDay()">Comprobar</button>
-            </div>
-        </section>
-
-        <section class="row col-12 col-lg-6 col-xl-8 m-0 p-1 justify-content-center align-items-start animated my-hidden" id="product-container">
-            <div class="col-12 text-center">
-                <h2 class="h2 mb-3 w-auto">Seleccione los conceptos que desea pagar</h2>
+    <div class="x_panel row col-12 m-0 p-2 align-items-center">
+        <section class="row col-12 m-0 p-2 align-items-center" id="date-container">
+            <div class="row col-12 col-lg-7 m-0 p-0 p-2 h5 align-items-center">
+                <label class="col-12 col-lg-6 text-right text-lg-right m-0 align-middle" for="pay-date">Fecha del pago</label>
+                <input class="col-12 col-lg-4 form-control h-auto" id="pay-date" name="pay-date" type="date" max="<?= date('Y-m-d') ?>" onchange="CheckUSDRateOfDay()">
             </div>
 
-            <?php foreach($periodProducts as $period => $products) { ?>                    
-                <div class="col-12 text-center border border-black rounded my-4 shadowed bg-light">
-                    <div class="row col-12 m-0 p-0 text-center">
-                        <h3 class="h3 col-12 fw-bold text-decoration-underline">Periodo <?= $period ?></h3>
-                    </div>
-
-                    <div class="row m-0 p-0 my-3 col-12 justify-content-start align-items-start flex-wrap">
-                        <?php foreach($products as $product) { ?>     
-                            <article class="row m-0 p-2 col-6 col-xl-3 h-auto align-self-stretch">
-                                <div class="row col-12 p-1 border border-black rounded product-card cursor-pointer text-black align-items-center justify-content-center" id="<?= $product['code'] ?>" onclick="SelectProduct(this)">
-                                    <h6 class="h5 fw-bold col-12 text-center p-0"><?= $product['name'] ?></h6>
-                                    <p class="h5 fw-bold col-12 text-center m-0"><?= $product['price'] ?>$</p>
-                                </div>
-                            </article>
-                        <?php } ?>
-                    </div>
-                </div>
-            <?php } ?>
-        </section>
-
-        <section class="row col-12 col-lg-6 col-xl-4 m-0 mt-4 mt-lg-0 p-1 justify-content-center align-items-start animated my-hidden" id="cart-container">
-            <div class="row col-12 justify-content-center align-items-start">
-                <table class="w-100 h6 text-black animated">
-                    <thead>
-                        <tr class="bg-theme text-white text-center fw-bold h5">
-                            <th class="p-1 py-2">Producto</th>
-                            <th class="p-1 py-2">Precio ($)</th>
-                            <th class="p-1 py-2">Total Bs.</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cart-table">
-                    </tbody>
-                    <tfoot>                        
-                        <tr class="fw-bold text-right bg-theme text-white h5">
-                            <td class="p-1">Total:</td>
-                            <td class="p-1" id="total-usd">0</td>
-                            <td class="p-1" id="total-bs">0</td>
-                        </tr>
-                    </tfoot>
+            <div class="row col-12 col-lg-5 m-0 p-0 p-2 h5 align-items-center">
+                <table class="table animated d-none w-auto m-0 shadowed" id="usd-rate-container">
+                    <tr>
+                        <td class="bg-theme text-white text-center fw-bold">Tasa:</td>
+                        <td class="px-3" id="usd-rate-label"></td>
+                    </tr>
                 </table>
             </div>
         </section>
 
-        <section class="row col-12 justify-content-center align-items-center pt-4 animated my-hidden" id="proceed-container">
-            <button class="btn btn-success m-0" onclick="ConfirmProceed()">
-                Proceder
-            </button>
+        <section class="row col-12 m-0 p-2 align-items-start animated d-none" id="product-selecting-container">
+            <div class="row col-12 col-lg-6 col-xl-7 m-0 p-1 justify-content-center align-items-start">
+                <div class="col-12 border border-black m-0 shadowed bg-light px-0">
+                    <div class="col-12 text-center p-0 mb-4">
+                        <h2 class="col-12 bg-theme text-white text-center fw-bold m-0 p-0 h2">
+                            Seleccione y agregue los conceptos que desea pagar
+                        </h2>
+                    </div>
+                    <div class="row col-12 m-0 p-0 justify-content-start p-2">
+                        <div class="col-12">
+                            <select class="select2 col-12" id="product-select">
+                                <option value="">&nbsp;</option>
+                                <?php for($i = 0; $i < count($payableProducts); $i++) { $product = $payableProducts[$i]; ?>
+                                    <option value="<?= $i ?>">
+                                        <strong>
+                                            <?= $product['period'] === '' ? '' : ($product['period'] . ':') ?>
+                                        </strong>
+                                        <?= $product['name'] . ' ' . $product['month'] ?>
+                                        (<?= $product['price']?>$)
+                                    </option>
+                                <?php } ?>
+                            </select>                        
+                        </div>
+                    </div>
+                    <div class="row m-0 p-0 col-12 col-lg 8 justify-content-start align-items-center pb-4">
+                        <div class="row col-12 m-0 p-0 justify-content-center align-items-center h2 p-2 d-none" id="selected-product-bs-container">
+                            <span class="col text-start fw-bold">
+                                Total Bs.
+                                <span id="selected-product-bs">
+                                    12.212,21
+                                </span>
+                            </span>
+                            <div class="col px-1">
+                                <button class="btn btn-success m-0 cliff" title="Agregar">
+                                    Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+
+            <div class="row col-12 col-lg-6 col-xl-5 m-0 mt-4 mt-lg-0 p-1 justify-content-center align-items-start">
+                <div class="row col-12 justify-content-center align-items-start">
+                    <table class="w-100 h6 text-black shadowed">
+                        <thead>
+                            <tr class="bg-theme text-white text-center fw-bold h5">
+                                <th class="p-1 py-2">Producto</th>
+                                <th class="p-1 py-2">Precio ($)</th>
+                                <th class="p-1 py-2">Total Bs.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-table">
+                        </tbody>
+                        <tfoot>                        
+                            <tr class="fw-bold text-right bg-theme text-white h5">
+                                <td class="p-1">Total:</td>
+                                <td class="p-1" id="total-usd">0</td>
+                                <td class="p-1" id="total-bs">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row col-12 m-0 mt-4 justify-content-center align-items-center">
+                <button class="btn btn-success m-0 animated" onclick="ConfirmProceed()">
+                    Proceder
+                </button>
+            </div>
         </section>
 
         <section class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
@@ -191,8 +214,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                 <div class="row m-0 p-0 col-12 text-center my-3 d-none justify-content-center" id="payment-method-display">
                     <table class="col-lg-5 table text-center h5" id="payment-method-table">                        
                     </table>
-                </div>        
-
+                </div>
 
 
                 <form enctype="multipart/form-data" class="row m-0 p-0 col-12 col-lg-5 my-3 d-none" id="checkout-inputs-container" method="POST" action="<?= $base_url ?>/controllers/handle_remote_payment.php">
@@ -233,7 +255,6 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                 </form>
             </div>
         </section>
-
 
     </div>
 </main>

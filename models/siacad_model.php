@@ -34,6 +34,7 @@ class SiacadModel extends PGSQLModel
         $sql = "SELECT
             periodos.idperiodo,
             periodos.nombreperiodo,
+            periodos.ordenperiodo,
             fechainicio,
             fechafin
             FROM 

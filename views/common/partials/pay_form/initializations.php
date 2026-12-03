@@ -1,7 +1,8 @@
 <script>
     const pageBody = document.getElementById('page-body')
     const cartTable = document.getElementById('cart-table')
-    const checkoutCartTable = document.getElementById('checkout-cart-table')
+    const checkoutCartTable = document.getElementById('checkout-cart-table')    
+    const usdRateLabel = document.getElementById('usd-rate-label')
 
     const dateContainer = document.getElementById('date-container')
     const checkoutContainer = document.getElementById('checkout-container')    
@@ -9,17 +10,21 @@
     const cartContainer = document.getElementById('cart-container')
     const proceedContainer = document.getElementById('proceed-container')
     const checkoutInputContainer = document.getElementById('checkout-inputs-container')    
+    const methodSelectContainer = document.getElementById('payment-method-container')
+    const methodDataContainer = document.getElementById('payment-method-display')
+    const selectedProductBsContainer = document.getElementById('selected-product-bs-container')
+    const usdRateContainer = document.getElementById('usd-rate-container')
+    const productSelectingContainer = document.getElementById('product-selecting-container')
 
     const totalUSDLabel = document.getElementById('total-usd')
     const totalVESLabel = document.getElementById('total-bs')
     const totalToPay = document.getElementById('total-to-pay')
 
     const methodTypeSelect = document.getElementById('payment-method-type')
-    const methodSelectContainer = document.getElementById('payment-method-container')
     const methodSelect = document.getElementById('payment-method')
-    const methodDataContainer = document.getElementById('payment-method-display')
     const methodDataTable = document.getElementById('payment-method-table')
     const methodHeader = document.getElementById('payment-method-header')
+    const selectedProductBs = document.getElementById('selected-product-bs')
 
     const dateInput = document.getElementById('pay-date')
     const cedulaInput = document.getElementById('document')
@@ -30,6 +35,21 @@
 
     const maxCaptureSize = 1024 * 1024 // 1MB
     const availablePaymentMethods = ['mobile_payment', 'transfer']
+
+    const monthNumbersByName = {
+        'Enero': 1,
+        'Febrero': 2,
+        'Marzo': 3,
+        'Abril': 4,
+        'Mayo': 5,
+        'Junio': 6,
+        'Julio': 7,
+        'Agosto': 8,
+        'Septiembre': 9,
+        'Octubre': 10,
+        'Noviembre': 11,
+        'Diciembre': 12
+    }
     
     let paymentMethods = {}
     const mobile_payments = []
@@ -49,9 +69,14 @@
     methodTypeSelect.addEventListener('change', function(e) { SelectPaymentMethodType(e.target.value) })
     methodSelect.addEventListener('change', function(e) { SelectPaymentMethod(e.target.value, methodTypeSelect.value) })
     captureInput.addEventListener('change', function(e) { DisplayLoadedImage() })
+
+    $('#product-select').on('select2:select', async function (e) {
+        ProductSelecting(e)
+    })
 </script>
 
-<?php foreach($periods as $period) { ?>
+
+<?php foreach($reversed_periods as $period) { ?>
     <script>
         var period = {
             'id': '<?= $period['idperiodo'] ?>',
@@ -66,30 +91,24 @@
 <?php } ?>
 
 
+<?php foreach($payableProducts as $product) { ?>
+    <script>        
+        var product = {
+            'id': '<?= $product['id'] ?>',
+            'price': parseFloat('<?= $product['price'] ?>'),
+            'period': '<?= $product['period'] ?>',
+            'month': monthNumbersByName['<?= $product['month'] ?>'],
+            'name': "<?= ($product['period'] === '' ? '' : ($product['period'] . ':')) . $product['name'] . ' ' . $product['month'] ?>",
+            'simple': '<?= $product['simple'] ?>'
+        }
+        productList.push(product)
 
-<?php foreach($periodProducts as $period => $products) { ?>
-    <?php foreach($products as $product) { ?>
-        <script>        
-            var product = {
-                'name': '<?= $product['name'] ?>',
-                'price': parseFloat('<?= $product['price'] ?>'),
-                'code': '<?= $product['code'] ?>',
-                'month': '<?= $product['month'] ?>',
-                'period': '<?= $period ?>'
-            }
-            productList.push(product)
-
-            if(periodProductsCount[product.period] === undefined)
-                periodProductsCount[product.period] = 0
-
-            periodProductsCount[product.period]++
-
-            if(product.name.includes('FOC') === false && youngestPayableMonths[product.period] === undefined)
-                youngestPayableMonths[product.period] = product.month
-            
-        </script>
-    <?php } ?>    
+        if(product.name.includes('FOC') === false && youngestPayableMonths[product.period] === undefined)
+            youngestPayableMonths[product.period] = parseInt(product.month)
+        
+    </script>
 <?php } ?>
+
 
 <?php foreach($mobile_payments as $mobile_payment) { ?>
     <script>
