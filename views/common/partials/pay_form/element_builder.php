@@ -1,21 +1,32 @@
 <script>
-    function ToggleProductStyle(element){
-        if(element.classList.contains('product-selected'))
-            element.classList.remove('product-selected')
-        else
-            element.classList.add('product-selected')
+
+    function DisplayProceedButton(){
+        proceedButtonContainer.classList.remove('d-none')
+        proceedButtonContainer.classList.add('spawn-soft-slide-down-long')
     }
 
+    function HideProceedButton(){
+        proceedButtonContainer.classList.add('d-none')
+        proceedButtonContainer.classList.remove('spawn-soft-slide-down-long')
+    }
+
+    function DeleteProductRow(idx){
+        const productToDelete = document.getElementById('cart-' + idx)
+        productToDelete.remove()
+    }
 
     function BuildProductRow(product){
         var productRow = document.createElement('tr')
-        productRow.id = 'cart-' + product.code
+        productRow.id = 'cart-' + product.idx
+        productRow.classList.add('spawn-soft-slide-down-long-for-tables')
 
+        var removeCol = BuildProductRemoveColumn(product.idx)
         var nameCol = BuildProductNameColumn(product.name)
         var priceCol = BuildProductPriceColumn(GetPrettyCiphers(product.price))
         var total = (product.price * usdValue).toFixed(2)
         var totalCol = BuildProductTotalColumn(total)
 
+        productRow.appendChild(removeCol)
         productRow.appendChild(nameCol)
         productRow.appendChild(priceCol)
         productRow.appendChild(totalCol)
@@ -23,9 +34,23 @@
         return productRow
     }
 
-    function DeleteProductRow(product){
-        const productToDelete = document.getElementById('cart-' + product.code)
-        productToDelete.remove()
+    function BuildProductRemoveColumn(idx){
+        var removeCol = document.createElement('td')
+        AddStyleToProductTD(removeCol)
+        removeCol.classList.add('text-center')
+
+        var eraseBtn = document.createElement('button')
+        eraseBtn.classList.add('btn', 'btn-danger')
+        eraseBtn.title = 'Eliminar producto'
+        eraseBtn.type = 'button'
+        eraseBtn.addEventListener('click', function(){ RemoveProductFromCart(idx)})
+        var eraseIcon = document.createElement('i')
+        eraseIcon.classList.add('fa', 'fa-trash')
+        eraseBtn.appendChild(eraseIcon)
+
+        removeCol.appendChild(eraseBtn)
+        
+        return removeCol
     }
 
     function BuildProductNameColumn(name){

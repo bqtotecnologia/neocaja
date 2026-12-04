@@ -2,7 +2,7 @@
     async function ConfirmProceed(){
         var error = ''
         if(selectedProducts.length === 0){
-            error = 'Debe seleccinar al menos un producto para proceder'            
+            error = 'Debe seleccinar al menos un producto para proceder'
         }
 
         var focCount = 0

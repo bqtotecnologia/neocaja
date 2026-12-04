@@ -15,6 +15,7 @@
     const selectedProductBsContainer = document.getElementById('selected-product-bs-container')
     const usdRateContainer = document.getElementById('usd-rate-container')
     const productSelectingContainer = document.getElementById('product-selecting-container')
+    const proceedButtonContainer = document.getElementById('proceed-button-container')
 
     const totalUSDLabel = document.getElementById('total-usd')
     const totalVESLabel = document.getElementById('total-bs')
@@ -24,14 +25,16 @@
     const methodSelect = document.getElementById('payment-method')
     const methodDataTable = document.getElementById('payment-method-table')
     const methodHeader = document.getElementById('payment-method-header')
-    const selectedProductBs = document.getElementById('selected-product-bs')
+    const selectedProductBs = document.getElementById('selected-product-bs')    
 
     const dateInput = document.getElementById('pay-date')
     const cedulaInput = document.getElementById('document')
     const priceInput = document.getElementById('price')
     const refInput = document.getElementById('ref')
     const captureInput = document.getElementById('capture')
-    const captureDisplayer = document.getElementById('capture-displayer')       
+    const captureDisplayer = document.getElementById('capture-displayer')
+    const productSelect = document.getElementById('product-select')
+    const addProductBtn = document.getElementById('add-product-btn')
 
     const maxCaptureSize = 1024 * 1024 // 1MB
     const availablePaymentMethods = ['mobile_payment', 'transfer']
@@ -58,13 +61,16 @@
     let rateDate = null
     let fixedRateDate = null
     let selectedProducts = []
+    let selectedIdx = []
     let productList = []
     let periodList = []
     let periodProductsCount = {}
     let proceedToPay = false
 
+    let accountStates = {}
     let youngestPayableMonths = {}
     let youngestPayablePeriod = null
+    let i = 0
 
     methodTypeSelect.addEventListener('change', function(e) { SelectPaymentMethodType(e.target.value) })
     methodSelect.addEventListener('change', function(e) { SelectPaymentMethod(e.target.value, methodTypeSelect.value) })
@@ -72,7 +78,7 @@
 
     $('#product-select').on('select2:select', async function (e) {
         ProductSelecting(e)
-    })
+    })   
 </script>
 
 
@@ -99,14 +105,35 @@
             'period': '<?= $product['period'] ?>',
             'month': monthNumbersByName['<?= $product['month'] ?>'],
             'name': "<?= ($product['period'] === '' ? '' : ($product['period'] . ':')) . $product['name'] . ' ' . $product['month'] ?>",
-            'simple': '<?= $product['simple'] ?>'
+            'simple': '<?= $product['simple'] ?>',
+            'idx': i
         }
+        
+        i++
         productList.push(product)
 
         if(product.name.includes('FOC') === false && youngestPayableMonths[product.period] === undefined)
             youngestPayableMonths[product.period] = parseInt(product.month)
         
     </script>
+<?php } ?>
+
+<?php foreach($accountStates as $period => $monthData) { ?>
+    <script>
+        accountStates['<?= $period ?>'] = {}
+    </script>
+    <?php foreach($monthData as $month => $state) { ?>
+        <script>
+            var state = {
+                'paid': '<?= $state['paid'] ?>',
+                'debt': '<?= $state['debt'] ?>',
+                'partial': '<?= $state['partial'] ?>',
+                'acquitted': '<?= $state['acquitted'] ?>'
+            }
+
+            accountStates['<?= $period ?>']['<?= $month ?>'] = state
+        </script>
+    <?php } ?>
 <?php } ?>
 
 

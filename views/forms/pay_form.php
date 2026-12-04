@@ -24,7 +24,7 @@ include_once '../../models/mobile_payments_model.php';
 include_once '../../models/coin_model.php';
 include_once '../../models/product_model.php';
 include_once '../../models/account_model.php';
-
+include_once '../../models/invoice_model.php';
 
 $global_vars_model = new GlobalVarsModel();
 $transfers_model = new TransfersModel();
@@ -32,6 +32,7 @@ $mobile_payments_model = new MobilePaymentsModel();
 $coin_model = new CoinModel();
 $product_model = new ProductModel();
 $account_model = new AccountModel();
+$invoice_model = new InvoiceModel();
 
 $target_account = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
 $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
@@ -39,17 +40,13 @@ $reversed_periods = array_reverse($periods);
 
 $payableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periods);
 
-/*
-$periodNames = '';
-
-foreach($periodProducts as $period => $products){
-    $periodNames .= "'" . $period . "', ";
+$accountStates = [];
+$paidFOCs = [];
+foreach($reversed_periods as $period){
+    $accountStates[$period['nombreperiodo']] = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
+    //$paidFOCs[$period['nombreperiodo']] = $invoice_model->AccountPaidFOCOnPeriod();
 }
 
-$periodNames = trim($periodNames, ', ');
-
-$periods = $siacad->GetPeriodsByNames($periodNames);
-*/
 
 $global_vars = $global_vars_model->GetGlobalVars(true);
 $transfers = $transfers_model->GetActiveTransfers();
@@ -85,17 +82,17 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
         <section class="row col-12 m-0 p-2 align-items-start animated d-none" id="product-selecting-container">
             <div class="row col-12 col-lg-6 col-xl-7 m-0 p-1 justify-content-center align-items-start">
                 <div class="col-12 border border-black m-0 shadowed bg-light px-0">
-                    <div class="col-12 text-center p-0 mb-4">
+                    <div class="col-12 text-center p-0">
                         <h2 class="col-12 bg-theme text-white text-center fw-bold m-0 p-0 h2">
                             Seleccione y agregue los conceptos que desea pagar
                         </h2>
                     </div>
-                    <div class="row col-12 m-0 p-0 justify-content-start p-2">
+                    <div class="row col-12 m-0 p-0 justify-content-start py-3">
                         <div class="col-12">
                             <select class="select2 col-12" id="product-select">
-                                <option value="">&nbsp;</option>
+                                <option style="opacity:0.4" value="">Seleccione un producto</option>
                                 <?php for($i = 0; $i < count($payableProducts); $i++) { $product = $payableProducts[$i]; ?>
-                                    <option value="<?= $i ?>">
+                                    <option id="product-<?= $i ?>" value="<?= $i ?>">
                                         <strong>
                                             <?= $product['period'] === '' ? '' : ($product['period'] . ':') ?>
                                         </strong>
@@ -106,16 +103,16 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             </select>                        
                         </div>
                     </div>
-                    <div class="row m-0 p-0 col-12 col-lg 8 justify-content-start align-items-center pb-4">
-                        <div class="row col-12 m-0 p-0 justify-content-center align-items-center h2 p-2 d-none" id="selected-product-bs-container">
+                    <div class="row m-0 p-0 col-12 col-lg 8 justify-content-start align-items-center">
+                        <div class="row col-12 m-0 p-0 justify-content-around align-items-center h2 p-2 py-3 px-3 d-none animated" id="selected-product-bs-container" style="border-top: 3px solid #d9dbde!important">
                             <span class="col text-start fw-bold">
                                 Total Bs.
                                 <span id="selected-product-bs">
                                     12.212,21
                                 </span>
                             </span>
-                            <div class="col px-1">
-                                <button class="btn btn-success m-0 cliff" title="Agregar">
+                            <div class="m-0 p-0 w-auto px-1">
+                                <button class="btn btn-info m-0 cliff fw-bold" id="add-product-btn" title="Agregar" type="button" disabled onclick="AddProductToCart()">
                                     Agregar
                                 </button>
                             </div>
@@ -127,9 +124,10 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
             <div class="row col-12 col-lg-6 col-xl-5 m-0 mt-4 mt-lg-0 p-1 justify-content-center align-items-start">
                 <div class="row col-12 justify-content-center align-items-start">
-                    <table class="w-100 h6 text-black shadowed">
+                    <table class="w-100 h6 text-black shadowed ">
                         <thead>
                             <tr class="bg-theme text-white text-center fw-bold h5">
+                                <th class="p-1 py-2">Quitar</th>
                                 <th class="p-1 py-2">Producto</th>
                                 <th class="p-1 py-2">Precio ($)</th>
                                 <th class="p-1 py-2">Total Bs.</th>
@@ -139,7 +137,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                         </tbody>
                         <tfoot>                        
                             <tr class="fw-bold text-right bg-theme text-white h5">
-                                <td class="p-1">Total:</td>
+                                <td class="p-1" colspan="2">Total:</td>
                                 <td class="p-1" id="total-usd">0</td>
                                 <td class="p-1" id="total-bs">0</td>
                             </tr>
@@ -148,111 +146,114 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                 </div>
             </div>
 
-            <div class="row col-12 m-0 mt-4 justify-content-center align-items-center">
-                <button class="btn btn-success m-0 animated" onclick="ConfirmProceed()">
+            <div class="row col-12 m-0 mt-4 justify-content-center align-items-center animated d-none" id ="proceed-button-container">
+                <button class="btn btn-success m-0 fw-bold mt-5" onclick="ConfirmProceed()">
                     Proceder
                 </button>
             </div>
         </section>
 
-        <section class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
-            <div class="col-12 text-center">
-                <h1 class="col-12 h1">Resumen de transacción</h1>
-            </div>
+        <section class="row col-12 m-0 p-1 justify-content-center align-items-start d-none mb-5" id="checkout-container">
 
-            <div class="row col-12 m-0 p-0 justify-content-center">
-                <table class="col-12 col-lg-6 h6 text-black">
-                    <thead>
-                        <tr class="bg-theme text-white text-center fw-bold h5">
-                            <th class="p-1 py-2">Producto</th>
-                            <th class="p-1 py-2">Precio ($)</th>
-                            <th class="p-1 py-2">Total Bs.</th>
-                        </tr>
-                    </thead>
-                    <tbody id="checkout-cart-table">
-                    </tbody>
-                    <tfoot>                        
-                        <tr class="fw-bold text-right bg-theme text-white h5">
-                            <td class="p-1">Total:</td>
-                            <td class="p-1" id="checkout-total-usd"></td>
-                            <td class="p-1" id="checkout-total-bs"></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-
-            <div class="row m-0 p-0 col-12 text-center justify-content-center mt-3">
-                <table class="col-10 col-lg-6">
-                    <tr>
-                        <td class="bg-theme fw-bold p-1 text-white h2">TOTAL A PAGAR</td>
-                        <td class="p-1 h2 fw-bold text-black" id="total-to-pay"></td>
-                    </tr>
-                </table>
-            </div>
-
-            <div class="row m-0 p-0 col-12 text-center justify-content-center align-items-start mt-3">
-                <div class="col-12 text-center mt-3">
-                    <h2 class="col-12 h2">Escoger método de pago</h2>
+            <div class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
+                <div class="col-12 text-center">
+                    <h1 class="col-12 h1">Resumen de transacción</h1>
                 </div>
-
-                <div class="row m-0 p-0 col-12 text-center mt-3 justify-content-center">
-                    <select class="form-control col-12 col-lg-5" id="payment-method-type">
-                        <option value="">¿Cómo desea pagar?</option>
-                        <option value="mobile_payment">Pago móvil</option>
-                        <option value="transfer">Transferencia</option>
-                    </select>
-                </div>                
-
-                 <div class="row m-0 p-0 col-12 text-center mt-3 d-none justify-content-center" id="payment-method-container">
-                    <select class="form-control col-12 col-lg-5" id="payment-method">
-                    </select>
-                </div>
-
-                <div class="row m-0 p-0 col-12 text-center mt-5 justify-content-center h2 text-black text-center" id="payment-method-header">
-                </div>
-
-                <div class="row m-0 p-0 col-12 text-center my-3 d-none justify-content-center" id="payment-method-display">
-                    <table class="col-lg-5 table text-center h5" id="payment-method-table">                        
+    
+                <div class="row col-12 m-0 p-0 justify-content-center">
+                    <table class="col-12 col-lg-6 h6 text-black">
+                        <thead>
+                            <tr class="bg-theme text-white text-center fw-bold h5">
+                                <th class="p-1 py-2">Producto</th>
+                                <th class="p-1 py-2">Precio ($)</th>
+                                <th class="p-1 py-2">Total Bs.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checkout-cart-table">
+                        </tbody>
+                        <tfoot>                        
+                            <tr class="fw-bold text-right bg-theme text-white h5">
+                                <td class="p-1">Total:</td>
+                                <td class="p-1" id="checkout-total-usd"></td>
+                                <td class="p-1" id="checkout-total-bs"></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
-
-
-                <form enctype="multipart/form-data" class="row m-0 p-0 col-12 col-lg-5 my-3 d-none" id="checkout-inputs-container" method="POST" action="<?= $base_url ?>/controllers/handle_remote_payment.php">
-                    <input type="hidden" name="cedula" value="<?= $_SESSION['neocaja_cedula'] ?>">
-                    <div class="row col-12 m-0 p-0 align-items-center my-1">
-                        <h3 class="col-12 text-center h3">Tras realizar la transacción registre los siguientes datos</h3>
+    
+                <div class="row m-0 p-0 col-12 text-center justify-content-center mt-3">
+                    <table class="col-10 col-lg-6">
+                        <tr>
+                            <td class="bg-theme fw-bold p-1 text-white h2">TOTAL A PAGAR</td>
+                            <td class="p-1 h2 fw-bold text-black" id="total-to-pay"></td>
+                        </tr>
+                    </table>
+                </div>
+    
+                <div class="row m-0 p-0 col-12 text-center justify-content-center align-items-start mt-3">
+                    <div class="col-12 text-center mt-3">
+                        <h2 class="col-12 h2">Escoger método de pago</h2>
                     </div>
-                    <div class="row col-12 m-0 p-0 align-items-center my-1">
-                        <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="document">Cédula del emisor</label>
-                        <input name="document" class="col-12 col-lg-7 form-control" id="document" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+    
+                    <div class="row m-0 p-0 col-12 text-center mt-3 justify-content-center">
+                        <select class="form-control col-12 col-lg-5" id="payment-method-type">
+                            <option value="">¿Cómo desea pagar?</option>
+                            <option value="mobile_payment">Pago móvil</option>
+                            <option value="transfer">Transferencia</option>
+                        </select>
+                    </div>                
+    
+                     <div class="row m-0 p-0 col-12 text-center mt-3 d-none justify-content-center" id="payment-method-container">
+                        <select class="form-control col-12 col-lg-5" id="payment-method">
+                        </select>
                     </div>
-
-                    <div class="row col-12 m-0 p-0 align-items-center my-1">
-                        <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="ref">Referencia de la transacción</label>
-                        <input name="ref" class="col-12 col-lg-7 form-control" id="ref" type="text" minlength="6" placeholder="Referencia completa" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+    
+                    <div class="row m-0 p-0 col-12 text-center mt-5 justify-content-center h2 text-black text-center" id="payment-method-header">
                     </div>
-
-                    <div class="row col-12 m-0 p-0 align-items-center my-1">
-                        <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="price">Monto de la transacción</label>
-                        <input name="price" class="col-12 col-lg-7 form-control text-right amount-input" id="price" type="text" required>
+    
+                    <div class="row m-0 p-0 col-12 text-center my-3 d-none justify-content-center" id="payment-method-display">
+                        <table class="col-lg-5 table text-center h5" id="payment-method-table">                        
+                        </table>
                     </div>
-
-                    <div class="row col-12 m-0 p-0 align-items-center my-1">
-                        <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="capture">Capture o comprobante de pago <br> (Máximo 1Mb)</label>
-                        <input name="capture" class="col-12 col-lg-7 text-right h6" required id="capture" type="file" accept="image/png, image/jpg, image/jpeg" required>
-                    </div>
-                    <div class="row col-12 m-0 p-0 align-items-center justify-content-center my-1">
-                        <figure class="col-12 col-lg-8 h6">
-                            <img class="col-12" src="" alt="" id="capture-displayer">
-                        </figure>
-                    </div>
-
-                    <div class="row col-12 m-0 p-0 align-items-center mt-5">
-                        <button type="button" class="btn btn-success m-0 mx-auto" onclick="RegisterPayment()">
-                            Confirmar
-                        </button>
-                    </div>
-                </form>
+    
+    
+                    <form enctype="multipart/form-data" class="row m-0 p-0 col-12 col-lg-5 my-3 d-none" id="checkout-inputs-container" method="POST" action="<?= $base_url ?>/controllers/handle_remote_payment.php">
+                        <input type="hidden" name="cedula" value="<?= $_SESSION['neocaja_cedula'] ?>">
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <h3 class="col-12 text-center h3">Tras realizar la transacción registre los siguientes datos</h3>
+                        </div>
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="document">Cédula del emisor</label>
+                            <input name="document" class="col-12 col-lg-7 form-control" id="document" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                        </div>
+    
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="ref">Referencia de la transacción</label>
+                            <input name="ref" class="col-12 col-lg-7 form-control" id="ref" type="text" minlength="6" placeholder="Referencia completa" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                        </div>
+    
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="price">Monto de la transacción</label>
+                            <input name="price" class="col-12 col-lg-7 form-control text-right amount-input" id="price" type="text" required>
+                        </div>
+    
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="capture">Capture o comprobante de pago <br> (Máximo 1Mb)</label>
+                            <input name="capture" class="col-12 col-lg-7 text-right h6" required id="capture" type="file" accept="image/png, image/jpg, image/jpeg" required>
+                        </div>
+                        <div class="row col-12 m-0 p-0 align-items-center justify-content-center my-1">
+                            <figure class="col-12 col-lg-8 h6">
+                                <img class="col-12" src="" alt="" id="capture-displayer">
+                            </figure>
+                        </div>
+    
+                        <div class="row col-12 m-0 p-0 align-items-center mt-5">
+                            <button type="button" class="btn btn-success m-0 mx-auto" onclick="RegisterPayment()">
+                                Confirmar
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </section>
 

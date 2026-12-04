@@ -173,6 +173,12 @@ td, th {
     animation: spawn-soft-slide-down 0.5s forwards;
 }
 
+.spawn-soft-slide-down-long-for-tables{
+    z-index:0;
+    -webkit-transform-origin-y: top;
+    animation:spawn-soft-slide-down-for-tables 0.5s forwards;
+}
+
 .spawn-soft-slide-down-hide{
     z-index:0;
     -webkit-transform-origin-y: top;
@@ -365,6 +371,11 @@ td, th {
 @keyframes spawn-soft-slide-down{
     0% { transform:scaleY(0); display:none; }    
     1% { transform:scaleY(0); display:inherit; }
+    100% { transform:scaleY(1); }
+}
+
+@keyframes spawn-soft-slide-down-for-tables{
+    0% { transform:scaleY(0); display:table-row; }        
     100% { transform:scaleY(1); }
 }
 

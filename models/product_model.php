@@ -215,7 +215,10 @@ class ProductModel extends SQLModel
 
     public function GetPayableProductsOfStudent($target_account, $periods){
         include_once 'invoice_model.php';
+        include_once 'siacad_model.php';
+
         $invoice_model = new InvoiceModel();
+        $siacad = new SiacadModel();
 
         $productDict = $this->GetRemotableProductsAsList();
         $productList = [];
@@ -231,6 +234,11 @@ class ProductModel extends SQLModel
             $to_add = [];
 
             // Primero el FOC
+            /*
+                Debido a que pueden pagar más de un FOC por periodo, tenemos que contar cuantas materias de FOC tiene inscritas.
+                Luego buscar cuántos FOCs ha pagado o este periodo.
+            */
+            $hasFOC = $siacad->StudentHasFOCOnPeriod()
             if($debt['foc'] > 0){
                 $productName = 'FOC';
                 

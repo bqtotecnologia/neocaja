@@ -1,8 +1,23 @@
 <script>
-    function ResetProducts(){
-        selectedProducts = []
-        productList = []
-        cartTable.innerHTML = ''
+    function RebuildProductOptions(){
+        const selectOptions = Array.from(productSelect.children)
+        const firstOption = selectOptions[0].cloneNode()
+        
+        selectOptions.forEach((op) => { op.remove() })
+
+        firstOption.innerHTML = 'Seleccione un producto'
+        productSelect.appendChild(firstOption)
+
+        productList.forEach((product) => {
+            if(selectedIdx.includes(product.idx))
+                return
+
+            var option = document.createElement('option')
+            option.value = product.idx
+            option.innerHTML = product.name
+
+            productSelect.appendChild(option)
+        })
     }
 
     function CleanSelectedProduct(){
@@ -13,54 +28,68 @@
 
     function DisplayProductPrice(usdPrice){
         selectedProductBsContainer.classList.remove('d-none')
+        selectedProductBsContainer.classList.remove('spawn-soft-slide-down-hide')
+        selectedProductBsContainer.classList.add('spawn-soft-slide-down-long')
+        addProductBtn.disabled = false
         selectedProductBs.innerHTML = GetPrettyCiphers(usdPrice * usdValue)
     }
 
+    function CleanProductDetails(){
+        selectedProductBsContainer.classList.add('spawn-soft-slide-down-hide')
+        addProductBtn.disabled = true
+    }
+
     function ProductSelecting(e){
-        if(e.target.value === '')
+        if(e.target.value === ''){
+            CleanProductDetails();
             return
+        }            
 
         var idx = e.target.value
         const selectedProduct = productList[idx]
-        console.log(usdValue)
         DisplayProductPrice(selectedProduct.price)   
     }
 
-    function SelectProduct(element){
-        if(proceedToPay)
+    function AddProductToCart(){
+        if(productSelect.value === '')
             return
 
-        var code = element.id
-        var product = GetProductByCode(code)
+        const targetProduct = productList[productSelect.value]
 
-        if(ProductInCart(product))
-            RemoveProductFromCart(product)
-        else
-            AddProductToCart(product)
+        if(selectedProducts.length === 0)
+            DisplayProceedButton()
 
-        UpdateTotal()
-        
-        ToggleProductStyle(element)        
-    }
-
-    function AddProductToCart(product){
-        selectedProducts.push(product)
-        var row = BuildProductRow(product)
+        var row = BuildProductRow(targetProduct)
+        selectedProducts.push(targetProduct)
+        selectedIdx.push(targetProduct.idx)
         cartTable.appendChild(row)
+        
+        CalculateCartTotal()
+        CleanProductDetails()
+        RebuildProductOptions()
     }
 
-    function RemoveProductFromCart(productToRemove){
+    function RemoveProductFromCart(idx){
         var newList = []
+        var newIdxs = []
         selectedProducts.forEach((product) => {
-            if(product.code !== productToRemove.code)
+            if(product.idx !== idx){
                 newList.push(product)
+                newIdxs.push(product.idx)
+            }
         })
 
-        DeleteProductRow(productToRemove)
+        DeleteProductRow(idx)
         selectedProducts = newList
+        selectedIdx = newIdxs
+        CalculateCartTotal()
+        RebuildProductOptions()
+
+        if(selectedProducts.length === 0)
+            HideProceedButton()
     }
 
-    function UpdateTotal(){
+    function CalculateCartTotal(){
         var usdTotal = 0
 
         selectedProducts.forEach((product) => {
