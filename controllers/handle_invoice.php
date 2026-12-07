@@ -118,7 +118,7 @@ if($error === ''){
     $product_model = new ProductModel();
     
     // Para validar que el orden de los meses sea correcto, primero crearemos una estructura dentro de $cashierIntents (intenciones del cajero)
-    // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: ...}
+    // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: La cantidad de FOCs que se le intentan cobrar}
     // paid especifica si el cajero está intentando cobrarle el mes al estudiante (Mensualidad)
     // debt especifica si el cajero está intentando cobrarle mora al estudiante (Diferencia mensualidad)
     // partial especifica si el cajero está intentando cobrarle el mes al estudiante luego de que este abonara (Abono mensualidad)
@@ -154,8 +154,9 @@ if($error === ''){
             if(!isset($cashierIntents[$period]))
                 $cashierIntents[$period] = ['months' => [], 'foc' => 0];
 
-            if($target_product['name'] === 'FOC')
-                $cashierIntents[$period]['foc'] = 1;
+            if($target_product['name'] === 'FOC'){
+                $cashierIntents[$period]['foc']++;
+            }
             else{
                 $monthName = $month_translate[$monthNumber];
 
@@ -175,8 +176,6 @@ if($error === ''){
                     $cashierIntents[$period]['months'][$monthName]['remaining'] = 1;
             }
         }
-
-        // TODO: acá le está pasando 'period' con el nombre del periodo, hay que transformarlo para que mande el id del periodo
 
         $to_add = [
             'price' => $_POST["product-baseprice-$i"],
@@ -478,16 +477,17 @@ if($error === ''){
 
             if($previousFOCWasPaid === false){
                 // El estudiante NO pagó FOC el periodo anterior
-                if($cashierIntents[$period]['foc'] === 1){ // Se está intentando cobrar un FOC de un periodo adelantado sin pagar el anterior
+                if($cashierIntents[$period]['foc'] > 0){ // Se está intentando cobrar un FOC de un periodo adelantado sin pagar el anterior
                     $error = 'Se intentó cobrar el FOC del periodo ' . $period . ' sin haber cobrado los FOCs anteriores';
                     break;
                 }
             }
     
-            if($debtData[$period]['foc'] === 0){
+            // TODO: Verificar acá, llevar todo por cantidad
+            if(count($debtData[$period]['foc']) === 0){
                 // El estudiante ya pagó el FOC del periodo
-                if($cashierIntents[$period]['foc']=== 1){ // Se está intentando cobrar un FOC cuando el estudiante ya lo pagó
-                    $error = 'El estudiante ya pagó FOC en el periodo ' + $period;
+                if($cashierIntents[$period]['foc'] > 1){ // Se está intentando cobrar un FOC cuando el estudiante ya lo pagó
+                    $error = 'El estudiante ya pagó FOC en el periodo ' . $period;
                     break;
                 }
             }

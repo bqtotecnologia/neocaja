@@ -592,12 +592,12 @@ class InvoiceModel extends SQLModel
         $global_vars = $global_vars_model->GetGlobalVars(true);
         $target_period = $siacad->GetPeriodoById($periodId);        
         $monthly = $product_model->GetProductByNameBeforeDate('Mensualidad', $target_period['fechafin']);
-        $foc = $product_model->GetProductByNameBeforeDate('FOC', $target_period['fechafin']);
+        $foc = $product_model->GetProductByNameBeforeDate('FOC', $target_period['fechafin']);        
 
         $monthlyPrice = floatval($monthly['price']);
         $focPrice = floatval($foc['price']);
 
-        $target_account = $account_model->GetAccount($id);        
+        $target_account = $account_model->GetAccount($id);      
         $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
         if($scholarshipped){
             $monthlyPrice = $monthlyPrice - ($monthlyPrice * (floatval($target_account['scholarship_coverage']) / 100));
@@ -668,7 +668,7 @@ class InvoiceModel extends SQLModel
                 'total' => 0,
                 'detail' => []
             ],
-            'foc' => 0,
+            'foc' => [],
             'monthly_price' => $monthlyPrice
         ];
 
@@ -740,13 +740,51 @@ class InvoiceModel extends SQLModel
             }
         }
 
-        if($this->AccountPaidFOCOnPeriod($target_account['id'], $periodId) === false)
-            $debt_data['foc'] = $focPrice;
-        
-        if(in_array('FOC', $acquittedMonths))
-            $debt_data['foc'] = 0;
+        $focSignatures = $siacad->StudentHasFOC($target_account['cedula'], $periodId);
+        $paidFocs = $this->GetPaidFocsCount($target_account['id'], $periodId);
+
+        foreach($focSignatures as $signature){
+            if($paidFocs > 0){
+                // Siempre que hayan FOCs pagados, vamos a obviarlos empezando desde el más temprano
+                $debt_data['foc'][$signature['codigomateria']] = 0;
+                $paidFocs--;
+                continue;
+            }
+
+            $finalPrice = $focPrice;
+            
+            if(in_array($signature['codigomateria'], $acquittedMonths))
+                $finalPrice = 0;
+
+            $debt_data['foc'][$signature['codigomateria']] = $finalPrice;
+        }
 
         return $debt_data;
+    }
+
+    /**
+     * Recibe una cuenta y un periodo, retorna la cantidad de FOCs que el cliente ha pagado en dicho periodo
+     */
+    public function GetPaidFocsCount($account_id, $period){
+        $sql = "SELECT
+            concepts.id as focs
+            FROM
+            invoices
+            INNER JOIN concepts ON concepts.invoice = invoices.id
+            INNER JOIN product_history ON product_history.id = concepts.product
+            INNER JOIN products ON products.id = product_history.product
+            INNER JOIN account_history ON account_history.id = invoices.account 
+            INNER JOIN accounts ON accounts.id = account_history.account 
+            WHERE
+            accounts.id = $account_id AND
+            concepts.period = $period AND
+            products.name = 'FOC' AND
+            invoices.invoice_state = 'Activa'
+            GROUP BY
+            concepts.id";
+
+        $result = parent::GetRows($sql, true);
+        return count($result);
     }
 
     /**

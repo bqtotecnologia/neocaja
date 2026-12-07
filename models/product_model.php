@@ -238,7 +238,7 @@ class ProductModel extends SQLModel
                 Debido a que pueden pagar más de un FOC por periodo, tenemos que contar cuantas materias de FOC tiene inscritas.
                 Luego buscar cuántos FOCs ha pagado o este periodo.
             */
-            $hasFOC = $siacad->StudentHasFOCOnPeriod()
+            $hasFOC = $siacad->StudentHasFOC();
             if($debt['foc'] > 0){
                 $productName = 'FOC';
                 

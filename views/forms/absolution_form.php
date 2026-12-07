@@ -41,6 +41,8 @@ $siacad = new SiacadModel();
 
 $students = $account_model->GetStudents();
 $periods = $siacad->GetPeriods();
+$focs = $siacad->GetFOCs();
+
 
 include_once '../common/header.php';
 
@@ -108,19 +110,21 @@ include_once '../common/header.php';
                         <label class=" h6 m-0 fw-bold px-2 " for="">Conceptos</label>
                     </div>
                     <div class=" row col-12 col-lg-8 m-0 p-0 justify-content-center justify-content-lg-start ">
-                        <div class="row col-12 m-0 p-0 mx-2 my-1 align-items-center">
-                            <input 
-                            id="FOC" 
-                            type="checkbox" 
-                            name="concepts[]" 
-                            value="FOC" 
-                            <?php if($edit) { if(in_array('FOC', $concepts)) echo 'checked'; } ?>
-                            class="form-control col-10 col-md-5 flat align-middle" 
-                            >
-                            <label for="FOC" class="text-left mx-2 my-0 h6">
-                                FOC
-                            </label>
-                        </div>
+                        <?php foreach ($focs as $foc) { ?>
+                            <div class="row col-12 m-0 p-0 mx-2 my-1 align-items-center">
+                                <input 
+                                id="FOC" 
+                                type="checkbox" 
+                                name="concepts[]" 
+                                value="<?= $foc['codigomateria'] ?>"
+                                <?php if($edit) { if(in_array($foc['codigomateria'], $concepts)) echo 'checked'; } ?>
+                                class="form-control col-10 col-md-5 flat align-middle" 
+                                >
+                                <label for="FOC" class="text-left mx-2 my-0 h6">
+                                    <?= $foc['codigomateria'] ?>
+                                </label>
+                            </div>
+                        <?php } ?>
 
                         <?php foreach ($month_translate as $number => $month) { ?>
                             <div class="row col-12 m-0 p-0 mx-2 my-1 align-items-center">

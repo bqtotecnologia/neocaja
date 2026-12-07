@@ -225,7 +225,7 @@ class SiacadModel extends PGSQLModel
             participantes.cedula = '$cedula'";
         
         return parent::GetRows($sql);
-    }
+    }  
 
     /**
      * Recibe un string con las cédulas de la siguiente forma "'123', '456', '789'"
@@ -255,6 +255,57 @@ class SiacadModel extends PGSQLModel
             participantes.apellidos,
             participantes.nombres";
 
+        return parent::GetRows($sql, true);
+    }
+
+    public function GetFOCs(){
+        $sql = "SELECT
+            codigomateria
+            FROM
+            materias
+            WHERE
+            codigomateria LIKE '%FOC-%'
+            GROUP BY
+            codigomateria
+            ORDER BY
+            codigomateria";
+
+        return parent::GetRows($sql, true);
+    }
+
+    /**
+     * Recibe cédula y periodo, retorna todos los FOCs que el estudiante ha inscrito y requiere pagar
+     */
+    public function StudentHasFOC($cedula, $period){
+        $sql = "SELECT 
+			codigomateria
+            FROM 
+            participantes,
+            participantescarreras,
+            pensums, matriculas,
+            inscripciones,
+            periodos,
+            secciones,
+            materiasperiodos,
+            materias
+            WHERE 
+            participantes.cedula=participantescarreras.cedula AND
+            participantescarreras.idparticipantescarrera=matriculas.idparticipantescarrera AND
+            pensums.idpensum=participantescarreras.idpensum AND
+            matriculas.idmatricula=inscripciones.idmatricula AND
+            periodos.idperiodo=matriculas.idperiodo AND
+            secciones.idseccion=inscripciones.idseccion AND
+            materiasperiodos.idmateriaperiodo=secciones.idmateriaperiodo AND
+            materias.idmateria=materiasperiodos.idmateria AND
+            inscrita=TRUE AND
+            matriculado=TRUE AND
+            periodos.idperiodo=$period AND
+            codigomateria IN ('FOC-100', 'FOC-200', 'FOC-300', 'FOC-400', 'FOC-500', 'FOC-600') AND
+            participantes.cedula = '$cedula'
+            ORDER BY
+            codigomateria";
+
+        // TODO: Retornar solo los FOCs que el estudiante deba pagar, implementar acá las consultas y/o la lógica de los FOCs acreditados
         return parent::GetRows($sql, true);
     }
 
