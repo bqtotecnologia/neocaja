@@ -51,7 +51,5 @@
     (async () => {
         const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt", "decrypt"]);
         const box = await encrypt(key, "Hello, World!");
-        console.log(box.iv.length, box.ct.length);
-        console.log(await decrypt(key, box));
     })()
 </script>

@@ -37,7 +37,6 @@ $product_model = new ProductModel();
 $coin_model = new CoinModel();
 
 $currentPeriod = $siacad->GetCurrentPeriodo();
-$focProduct = $product_model->GetProductByName('FOC');
 $monthStates = $invoice_model->GetAccountState($target_account['id'], $currentPeriod['idperiodo']);
 $debtState = $invoice_model->GetDebtOfAccountOfPeriod($target_account['id'], $currentPeriod['idperiodo']);
 
@@ -47,8 +46,9 @@ $today = date('Y-m-d');
 $usdUpdated = strtotime($today) === strtotime($coin_date);
 $total_debt = $debtState['months']['total'] + $debtState['retard']['total'];
 
-if($debtState['foc'] === false)
-    $total_debt += $focProduct['price'];
+
+foreach($debtState['foc'] as $signature => $to_pay)
+    $total_debt += $to_pay;
 
 $invoices = $invoice_model->GetInvoicesOfAccount($target_account['id']);
 $target_student = $siacad->GetEstudianteByCedula($target_account['cedula']);
@@ -57,7 +57,6 @@ $payments = $payment_model->GetPaymentsOfAccount($target_student['cedula']);
 $periods = $siacad->GetPeriodsOfStudent($target_student['cedula']);
 $currentPeriod = $periods[0];
 $periods = array_reverse($periods);
-$focProduct = $product_model->GetProductByName('FOC');
 $monthStates = [];
 $debtStates = [];
 
@@ -187,11 +186,10 @@ include '../../views/common/header.php';
                         <?= date('d/m/Y', strtotime($target_account['created_at'])) ?>
                     </span>
                 </div>
-            </div>
+            </div>            
         </section>
 
-
-        <div class="row col-12 m-0 p-0 justify-content-center">
+        <section class="row col-12 m-0 p-0 justify-content-center my-2 mb-5">
 
             <div class="row col-12 m-0 p-0 mt-4">
                 <div class="row col-12 m-0 p-0 justify-content-center">
@@ -214,7 +212,11 @@ include '../../views/common/header.php';
                         $monthState = $monthStates[$period['nombreperiodo']];
                     ?>
 
-                    <div class="row col-12 m-0 p-2 border period-view justify-content-center align-items-start <?= $period['nombreperiodo'] === $currentPeriod['nombreperiodo'] ? '' : 'd-none' ?>" id ="debt-<?= $period['nombreperiodo'] ?>">
+                    <div 
+                        class="row col-12 m-0 p-2 bg-white period-view justify-content-center align-items-start <?= $period['nombreperiodo'] === $currentPeriod['nombreperiodo'] ? '' : 'd-none' ?>" 
+                        id ="debt-<?= $period['nombreperiodo'] ?>"
+                        style="border: 1px solid #d6d6d6ff !important"
+                        >
                         <h2 class="col-12 text-center h2">
                             Estado de cuenta del periodo <strong><?= $period['nombreperiodo'] ?></strong>
                         </h2>
@@ -234,6 +236,7 @@ include '../../views/common/header.php';
                                             <th class="border border-black">Pagado</th>
                                             <th class="border border-black">Moroso</th>
                                             <th class="border border-black">Abonado</th>
+                                            <th class="border border-black">Absuelto</th>
                                         </tr>
                                     </thead>
                                     <tbody id="invoice-table">
@@ -249,6 +252,9 @@ include '../../views/common/header.php';
                                                 <td class="p-1 border border-black bg-white">
                                                     <i class="fa text-<?= $state['partial'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
                                                 </td>
+                                                <td class="p-1 border border-black bg-white">
+                                                    <i class="fa text-<?= $state['acquitted'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
+                                                </td>
                                             </tr>                                    
                                         <?php } ?>
                                 </table>
@@ -262,10 +268,10 @@ include '../../views/common/header.php';
 
             <?php  if($scholarshipped) { ?>
                 <div class="row col-12 m-0 p-2 justify-content-center text-success h3" id="scholarship">
-                    <?= 'Beca ' . $target_agetElementsByClassNameccount['scholarship'] . ' ' . $target_account['scholarship_coverage'] . '%' ?>
+                    <?= 'Beca ' . $target_account['scholarship'] . ' ' . $target_account['scholarship_coverage'] . '%' ?>
                 </div>
             <?php } ?>
-        </div>
+        </section>
 
 
         <section class="col-12 row justify-content-center h6 bg-white py-2" style="border: 1px solid #d6d6d6ff !important">

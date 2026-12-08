@@ -489,7 +489,7 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
         ]
 
         // Para validar que el orden de los meses sea correcto, primero crearemos una estructura dentro de cashierIntents (intenciones del cajero)
-        // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: ...}
+        // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: La cantidad de FOCs que se le intentan cobrar}
         // paid especifica si el cajero está intentando cobrarle el mes al estudiante (Mensualidad)
         // debt especifica si el cajero está intentando cobrarle mora al estudiante (Diferencia mensualidad)
         // partial especifica si el cajero está intentando cobrarle el mes al estudiante luego de que este abonara (Abono mensualidad)
@@ -527,9 +527,10 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                 cashierIntents[period].months[monthName].remaining = 1
 
             if(productId === parseInt(productIds['FOC']))
-                cashierIntents[period].foc = 1
+                cashierIntents[period].foc++
         }
 
+        // TODO: Acomodar los FOCs, ya que puede pagar más de uno
         if(Object.keys(cashierIntents).length > 0){
             // Si hay información dentro es que se ha recibido algún producto relacionado con mensualidades o FOC
             // Por lo tanto ahora debemos contrastar las intenciones del cajero con el estado de cuenta del estudiante
@@ -696,7 +697,6 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                 html: error,
             })            
         }
-
     }
 </script>
 

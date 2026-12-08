@@ -679,25 +679,22 @@ class InvoiceModel extends SQLModel
         
         $real_today = new DateTime('now', $timezone);
         $fake_today = new DateTime('now', $timezone);
-        $fake_today->setDate($fake_today->format('Y'), $fake_today->format('m'), '1');                
-
+        $fake_today->setDate($fake_today->format('Y'), $fake_today->format('m'), '1');                            
         foreach($finalDates as $periodDate){
             $date = new DateTime($periodDate, $timezone);
 
-            if($date > $fake_today)
-                break;
 
             $month = intval($date->format('m'));
             $monthName = $this->month_translate[strval($month)];
 
             if(!isset($cleanState[$monthName]))
-                continue;            
+                continue;           
 
             $monthValue = $cleanState[$monthName];
 
             $monthly_debt = $monthlyPrice;
             
-            if(in_array(intval($month), $acquittedMonths)){
+            if(in_array(strval($month), $acquittedMonths)){
                 $monthly_debt = 0;
             }
             else{
@@ -712,12 +709,12 @@ class InvoiceModel extends SQLModel
             $debt_data['months']['detail'][$monthName] = $monthly_debt;
 
             $retard_applies = false;
-            if($month === intval($fake_today->format('m'))){
-                if(intval($real_today->format('d')) > intval($global_vars['Dia tope mora']))
-                    $retard_applies = true;                    
-            }
-            else{
-                $retard_applies = true;                
+            
+            $retard_date = $date->format('Y-m-') . intval($global_vars['Dia tope mora']);
+            $retard_date = new DateTime($retard_date, $timezone);
+            
+            if($real_today > $retard_date){
+                $retard_applies = true;
             }
 
             if($retard_applies){
@@ -729,7 +726,7 @@ class InvoiceModel extends SQLModel
                 }
                 else
                     $retard_applies = true;
-            }
+            }            
 
             if($retard_applies){
                 if(!isset($monthValue['concepts']['Diferencia Mensualidad'])){
@@ -740,13 +737,27 @@ class InvoiceModel extends SQLModel
             }
         }
 
-        $focSignatures = $siacad->StudentHasFOC($target_account['cedula'], $periodId);
-        $paidFocs = $this->GetPaidFocsCount($target_account['id'], $periodId);
+        $debt_data['foc'] = $this->GetFOCDebt($target_account, $periodId, $acquittedMonths, $focPrice);
+
+        return $debt_data;
+    }
+
+    /**
+     * Recibe una cuenta, un id de periodo, una lista con los meses y/o FOCs absueltos y el precio del FOC.
+     * Retorna un array así: ['codigomateria del FOC' => lo que debe pagar para ese FOC]
+     */
+    public function GetFOCDebt($account, $periodId, $acquittedMonths, $focPrice){
+        include_once 'siacad_model.php';
+        $siacad = new SiacadModel();
+
+        $focSignatures = $siacad->StudentHasFOC($account['cedula'], $periodId); // Los FOCs que tiene inscritos
+        $paidFocs = $this->GetPaidFocsCount($account['id'], $periodId); // La cantidad de FOCs que ha pagado
+        $result = [];
 
         foreach($focSignatures as $signature){
             if($paidFocs > 0){
                 // Siempre que hayan FOCs pagados, vamos a obviarlos empezando desde el más temprano
-                $debt_data['foc'][$signature['codigomateria']] = 0;
+                $result[$signature['codigomateria']] = 0;
                 $paidFocs--;
                 continue;
             }
@@ -756,10 +767,10 @@ class InvoiceModel extends SQLModel
             if(in_array($signature['codigomateria'], $acquittedMonths))
                 $finalPrice = 0;
 
-            $debt_data['foc'][$signature['codigomateria']] = $finalPrice;
+            $result[$signature['codigomateria']] = $finalPrice;
         }
 
-        return $debt_data;
+        return $result;
     }
 
     /**

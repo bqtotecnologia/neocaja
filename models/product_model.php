@@ -6,6 +6,7 @@ class ProductModel extends SQLModel
     private $SELECT_TEMPLATE = "SELECT 
         pr.id,
         pr.name,
+        pr.help,
         pr.remotable,
         pr.active,
         pr.created_at as product_created_at,
@@ -28,10 +29,11 @@ class ProductModel extends SQLModel
 
     public function CreateProduct($data){
         $name = $data['name'];
+        $help = $data['help'];
         $active = $data['active'];
         $category = $data['category'];
 
-        $sql = "INSERT INTO products (name, active, category) VALUES ('$name', $active, $category)";
+        $sql = "INSERT INTO products (name, help, active, category) VALUES ('$name', '$help', $active, $category)";
         $created = parent::DoQuery($sql);
 
         if($created === false) 
@@ -99,7 +101,7 @@ class ProductModel extends SQLModel
 
         $result = [];
         foreach($products as $product){
-            $result[$product['name']] = intval($product['id']);
+            $result[$product['name']] = $product;
         }
 
         return $result;
@@ -109,6 +111,7 @@ class ProductModel extends SQLModel
         $base_query = "SELECT 
             pr.id,
             pr.name,
+            pr.help,
             pr.active,
             pr.created_at as product_created_at,
             ph.id as history_id,
@@ -146,49 +149,6 @@ class ProductModel extends SQLModel
         return parent::GetRows("SELECT * FROM product_history WHERE product = $productId ORDER BY created_at DESC", true);
     }
 
-    public function UpdateProduct($id, $data){
-        $name = $data['name'];
-        $active = $data['active'];
-        $category = $data['category'];
-
-        $sql = "UPDATE products SET
-            name = '$name',
-            active = $active,
-            category = '$category'
-            WHERE
-            id = $id";
-        
-        return parent::DoQuery($sql);
-    }
-
-    public function UpdateCategory($id, $data){
-        $name = $data['name'];
-
-        $sql = "UPDATE product_categories SET
-            name = '$name'
-            WHERE
-            id = $id";
-        
-        return parent::DoQuery($sql);
-    }
-
-    public function UpdateProductPrice($price, $id){
-        $disabled = $this->DisableAllPricesOfProduct($id);
-        if($disabled === false)
-            $result = false;
-        else{
-            $sql = "INSERT INTO product_history (product, price) VALUES ($id, '$price')";
-            $result = parent::DoQuery($sql);
-        }
-
-        return $result;
-    }
-
-    public function DisableAllPricesOfProduct($id){
-        $sql = "UPDATE product_history SET current = 0 WHERE product = $id";
-        return parent::DoQuery($sql);
-    }
-
     /**
      * Retorna los productos que el estudiante aún no ha pagado, los retorna por periodos
     */
@@ -215,10 +175,7 @@ class ProductModel extends SQLModel
 
     public function GetPayableProductsOfStudent($target_account, $periods){
         include_once 'invoice_model.php';
-        include_once 'siacad_model.php';
-
         $invoice_model = new InvoiceModel();
-        $siacad = new SiacadModel();
 
         $productDict = $this->GetRemotableProductsAsList();
         $productList = [];
@@ -233,38 +190,42 @@ class ProductModel extends SQLModel
 
             $to_add = [];
 
-            // Primero el FOC
             /*
                 Debido a que pueden pagar más de un FOC por periodo, tenemos que contar cuantas materias de FOC tiene inscritas.
                 Luego buscar cuántos FOCs ha pagado o este periodo.
             */
-            $hasFOC = $siacad->StudentHasFOC();
-            if($debt['foc'] > 0){
+            foreach($debt['foc'] as $signature => $to_pay){
+                if($to_pay === 0) // No requiere pagar este FOC
+                    continue;
+
+                // Por cada FOC que debe pagar, le agregamos el FOC respectivo
                 $productName = 'FOC';
                 
                 $to_add = [
-                    'id' => $productDict[$productName],
-                    'price' => $debt['foc'],
+                    'id' => intval($productDict[$productName]['id']),
+                    'price' => $to_pay,
                     'period' => $period['nombreperiodo'],
                     'month' => '',
-                    'name' => $productName,
-                    'simple' => 0
+                    'name' => $signature,    
+                    'help' => $productDict[$productName]['help'],
+                    'simple' => 0,
                 ];
                 array_push($productList, $to_add);
                 $to_add = [];
             }
-
+            
             foreach($monthNames as $month){   
                 // Luego las diferencias de mensualidad
                 if(isset($debt['retard']['detail'][$month])){
                     $retardPrice = $debt['retard']['detail'][$month];
                     $productName = 'Diferencia Mensualidad';
                     $to_add = [
-                        'id' => $productDict[$productName],
+                        'id' => intval($productDict[$productName]['id']),
                         'price' => $retardPrice,
                         'period' => $period['nombreperiodo'],
                         'month' => $month,
                         'name' => $productName,
+                        'help' => $productDict[$productName]['help'],
                         'simple' => 0
                     ];
                     array_push($productList, $to_add);
@@ -279,11 +240,12 @@ class ProductModel extends SQLModel
                     $productName = 'Mensualidad';
 
                 $to_add = [
-                    'id' => $productDict[$productName],
+                    'id' => intval($productDict[$productName]['id']),
                     'price' => $monthPrice,
                     'period' => $period['nombreperiodo'],
                     'month' => $month,
                     'name' => $productName,
+                    'help' => $productDict[$productName]['help'],
                     'simple' => 0
                 ];
 
@@ -308,6 +270,7 @@ class ProductModel extends SQLModel
                 'period' => '',
                 'month' => '',
                 'name' => $pr['name'],
+                'help' => $pr['help'],
                 'simple' => 1
             ];
             array_push($productList, $to_add);
@@ -399,6 +362,51 @@ class ProductModel extends SQLModel
         $sql = "SELECT * FROM concepts WHERE product = $id";
         $exists = parent::GetRows($sql, true);
         return count($exists) === 0;
+    }
+
+    public function UpdateProduct($id, $data){
+        $name = $data['name'];
+        $help = $data['help'];
+        $active = $data['active'];
+        $category = $data['category'];
+
+        $sql = "UPDATE products SET
+            name = '$name',
+            help = '$help',
+            active = $active,
+            category = '$category'
+            WHERE
+            id = $id";
+        
+        return parent::DoQuery($sql);
+    }
+
+    public function UpdateCategory($id, $data){
+        $name = $data['name'];
+
+        $sql = "UPDATE product_categories SET
+            name = '$name'
+            WHERE
+            id = $id";
+        
+        return parent::DoQuery($sql);
+    }
+
+    public function UpdateProductPrice($price, $id){
+        $disabled = $this->DisableAllPricesOfProduct($id);
+        if($disabled === false)
+            $result = false;
+        else{
+            $sql = "INSERT INTO product_history (product, price) VALUES ($id, '$price')";
+            $result = parent::DoQuery($sql);
+        }
+
+        return $result;
+    }
+
+    public function DisableAllPricesOfProduct($id){
+        $sql = "UPDATE product_history SET current = 0 WHERE product = $id";
+        return parent::DoQuery($sql);
     }
 
     public function DeleteProduct($id){

@@ -422,17 +422,21 @@ if($error === ''){
         // Por lo tanto ahora debemos contrastar las intenciones del cajero con el estado de cuenta del estudiante
         // Y así poder comprobar que no esté intentando cobrarle un mes por adelantado o una diferencia mensualidad donde no la hay
 
+        include_once '../models/absolution_model.php';
+        $absolution_model = new AbsolutionModel();
+
         $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
         $periods = array_reverse($periods); // Lo invertimos para que comience con el periodo más antiguo
-        $debtData = [];
+        $focDebt = [];
         $accountStates = [];
 
-        // Guardamos su estado de cuenta en $debtData
+        // Guardamos su estado de cuenta y deuda por periodo
         foreach($periods as $period){
             $account_state = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
-            $debt = $invoice_model->GetDebtOfAccountOfPeriod($target_account['id'], $period['idperiodo']);
+            $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
+            $debt = $invoice_model->GetFOCDebt($target_account, $period['idperiodo'], $acquittedMonths, 1);
 
-            $debtData[$period['nombreperiodo']] = $debt;
+            $focDebt[$period['nombreperiodo']] = $debt;
             $accountStates[$period['nombreperiodo']] = $account_state;
         }
 
@@ -483,17 +487,23 @@ if($error === ''){
                 }
             }
     
-            // TODO: Verificar acá, llevar todo por cantidad
-            if(count($debtData[$period]['foc']) === 0){
-                // El estudiante ya pagó el FOC del periodo
-                if($cashierIntents[$period]['foc'] > 1){ // Se está intentando cobrar un FOC cuando el estudiante ya lo pagó
-                    $error = 'El estudiante ya pagó FOC en el periodo ' . $period;
+            $pendingFOCs = 0;
+            foreach($focDebt as $signature => $to_pay){
+                if($to_pay > 0){
+                    $pendingFOCs++;
+                }                    
+            }
+            if($pendingFOCs === 0){
+                // El estudiante no tiene FOCs pendientes por pagar
+                if($cashierIntents[$period]['foc'] > 1){ // Se está intentando cobrar uno o más FOCs cuando el estudiante no debe pagar nada
+                    $error = 'El estudiante no tiene necesidad de pagar FOC en el periodo ' . $period;
                     break;
                 }
             }
     
-            if($debtData[$period]['foc'] > 0 && $cashierIntents[$period]['foc'] === 0){
-                // El estudiante debe FOC y no se le va a cobrar en esta transacción, por lo tanto, no ha pagado el FOC de este periodo
+            if($pendingFOCs > 0 && $cashierIntents[$period]['foc'] === 0){
+                // El estudiante tiene FOCs pendientes opr pagar y no se le está cobrando en esta transacción
+                // Por lo tanto, no ha pagado el FOC de este periodo
                 $previousFOCWasPaid = false;
             }
     

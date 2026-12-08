@@ -13,7 +13,7 @@
             <td class="p-1 border border-black align-middle text-<?= $debtState['months']['total'] > 0 ? 'danger' : 'success' ?>">
                 <div class="d-flex justify-content-center flex-wrap">
                     <?php if($debtState['months']['total'] > 0) { ?>
-                        <?php foreach($debtState['months']['detail'] as $month => $debt) { ?>
+                        <?php foreach($debtState['months']['detail'] as $month => $debt) { if($debt <= 0) continue; ?>
                             <span class="col-6 p-0"><?= $month ?></span>
                             <span class="col-6 p-0">Bs. <?= GetPrettyCiphers($debt * $usd['price']) ?></span>
                         <?php } ?>
@@ -25,7 +25,7 @@
             <td class="p-1 border border-black align-middle text-<?= $debtState['months']['total'] > 0 ? 'danger' : 'success' ?>">
                 <div class="d-flex justify-content-center flex-wrap">
                     <?php if($debtState['months']['total'] > 0) { ?>
-                        <?php foreach($debtState['months']['detail'] as $month => $debt) { $total_usd_debt += floatval($debt); ?>
+                        <?php foreach($debtState['months']['detail'] as $month => $debt) { if($debt <= 0) continue; $total_usd_debt += floatval($debt); ?>
                             <span class="col-6 p-0"><?= $month ?></span>
                             <span class="col-6 p-0"><?= GetPrettyCiphers($debt) ?>$</span>
                         <?php } ?>
@@ -41,7 +41,7 @@
             <td class="p-1 border border-black align-middle text-<?= $debtState['retard']['total'] > 0 ? 'danger' : 'success' ?>">
                 <div class="d-flex justify-content-center flex-wrap">
                     <?php if($debtState['retard']['total'] > 0) { ?>
-                        <?php foreach($debtState['retard']['detail'] as $month => $debt) { ?>
+                        <?php foreach($debtState['retard']['detail'] as $month => $debt) { if($debt <= 0) continue; ?>
                             <span class="col-6 p-0"><?= $month ?></span>
                             <span class="col-6 p-0">Bs. <?= GetPrettyCiphers($debt * $usd['price']) ?></span>
                         <?php } ?>
@@ -53,7 +53,7 @@
             <td class="p-1 border border-black align-middle text-<?= $debtState['retard']['total'] > 0 ? 'danger' : 'success' ?>">
                 <div class="d-flex justify-content-center flex-wrap">
                     <?php if($debtState['retard']['total'] > 0) { ?>
-                        <?php foreach($debtState['retard']['detail'] as $month => $debt) { $total_usd_debt += floatval($debt); ?>
+                        <?php foreach($debtState['retard']['detail'] as $month => $debt) { if($debt <= 0) continue; $total_usd_debt += floatval($debt); ?>
                             <span class="col-6 p-0"><?= $month ?></span>
                             <span class="col-6 p-0"><?= GetPrettyCiphers($debt) ?>$</span>
                         <?php } ?>
@@ -66,13 +66,36 @@
         
         <tr>
             <td class="p-1 border border-black bg-theme text-white fw-bold align-middle">FOC</td>
-            <?php if($debtState['foc'] === 0) { ?> 
-                <td class="p-1 border border-black align-middle text-success align-middle" colspan="2">SIN DEUDA</td>
-            <?php } else { $total_usd_debt += $debtState['foc']; ?>
-                <td class="p-1 border border-black align-middle text-danger">Bs. <?= GetPrettyCiphers($debtState['foc'] * $usd['price']) ?></td>
-                <td class="p-1 border border-black align-middle text-danger"><?= GetPrettyCiphers($debtState['foc']) ?>$</td>
-            <?php } ?>
-        </tr>
+            <?php
+                $totalFOC = 0; 
+                foreach($debtState['foc'] as $signature => $to_pay){
+                    $totalFOC += $to_pay;
+                }
+            ?>
+            <td class="p-1 border border-black align-middle text-<?= $totalFOC > 0 ? 'danger' : 'success' ?>">
+                <div class="d-flex justify-content-center flex-wrap">
+                    <?php if($totalFOC > 0) { ?>
+                        <?php foreach($debtState['foc'] as $signature => $to_pay){ ?>
+                            <span class="col-6 p-0"><?= $signature ?></span>
+                            <span class="col-6 p-0">Bs. <?= GetPrettyCiphers($to_pay * $usd['price']) ?></span>
+                        <?php } ?>
+                    <?php } else { ?>
+                        SIN DEUDA
+                    <?php } ?>
+                </div>
+            </td>
+            <td class="p-1 border border-black align-middle text-<?= $totalFOC > 0 ? 'danger' : 'success' ?>">
+                <div class="d-flex justify-content-center flex-wrap">
+                    <?php if($totalFOC > 0) { ?>
+                        <?php foreach($debtState['foc'] as $signature => $to_pay){ $total_usd_debt += floatval($to_pay); ?>
+                            <span class="col-6 p-0"><?= $signature ?></span>
+                            <span class="col-6 p-0"><?= GetPrettyCiphers($to_pay) ?>$</span>
+                        <?php } ?>
+                    <?php } else { ?>
+                        SIN DEUDA
+                    <?php } ?>
+                </div>
+            </td>
         <tr>
             <td class="p-1 border border-black bg-theme text-white fw-bold align-middle">TOTAL</td>
             <?php if($total_usd_debt > 0) { ?>                                

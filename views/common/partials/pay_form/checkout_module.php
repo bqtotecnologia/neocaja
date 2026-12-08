@@ -5,15 +5,236 @@
             error = 'Debe seleccinar al menos un producto para proceder'
         }
 
+        // Para validar que el orden de los meses sea correcto, primero crearemos una estructura dentro de studentIntents (intenciones del cajero)
+        // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: La cantidad de FOCs que intenta pagar}
+        // paid especifica si el cajero está intentando cobrarle el mes al estudiante (Mensualidad)
+        // debt especifica si el cajero está intentando cobrarle mora al estudiante (Diferencia mensualidad)
+        // partial especifica si el cajero está intentando cobrarle el mes al estudiante luego de que este abonara (Abono mensualidad)
+        // remaining especifica si el cajero está intentando cobrarle lo que le falta para pagar el mes (Saldo Mensualidad)
+
+        var studentIntents = {}
+        for(let i = 1; i <= selectedProducts; i++){
+            const currentProduct =selectedProducts[i]
+            var productId = currentProduct.id
+
+            if(currentProduct.simple === 0) // No es un producto relacionado con una mensualidad
+                continue
+
+            var month = currentProduct.month
+            var monthName = GetMonthNameByNumber(month)
+            var period = currentProduct.period
+
+            if(studentIntents[period] === undefined)
+                studentIntents[period] = {months: {}, foc: 0}
+
+            if(studentIntents[period].months[monthName] === undefined)
+                studentIntents[period].months[monthName] = {paid: 0, debt: 0, partial: 0, remaining: 0}
+            
+            if(productId === parseInt(productIds['Mensualidad']))
+                studentIntents[period].months[monthName].paid = 1
+        
+            if(productId === parseInt(productIds['Diferencia Mensualidad']))
+                studentIntents[period].months[monthName].debt = 1
+
+            if(productId === parseInt(productIds['Abono Mensualidad']))
+                studentIntents[period].months[monthName].partial = 1            
+
+            if(productId === parseInt(productIds['Saldo Mensualidad']))
+                studentIntents[period].months[monthName].remaining = 1
+
+            if(productId === parseInt(productIds['FOC']))
+                studentIntents[period].foc++
+        }
+
+        if(Object.keys(studentIntents).length > 0){
+            // Si hay información dentro es que se ha recibido algún producto relacionado con mensualidades o FOC
+            // Por lo tanto ahora debemos contrastar las intenciones de la compra con el estado de cuenta del estudiante
+            // Y así poder comprobar que no esté intentando pagar un mes por adelantado o una diferencia mensualidad donde no la hay
+
+            var youngestReached = false
+            var previousFOCWasPaid = true
+            for(let i = 0; i < periodList.length; i++){
+                var period = periodList[i]
+
+                if(period === youngestPayablePeriod)
+                    youngestReached = true
+
+                // Iteramos hasta que encontremos el periodo pagable más antiguo y empezamos desde ahí
+                if(!youngestReached)
+                    continue
+
+                if(studentIntents[period] === undefined){
+                    if(period === youngestPayablePeriod){ // El primer periodo pagable no está entre los productos
+                        error = 'Debe empezar pagando los productos del periodo más antiguo: ' + youngestPayablePeriod
+                        break
+                    }
+                    else{                              
+                        continue // El periodo no está entre los productos
+                    }
+                }
+
+                if($previousFOCWasPaid === false){
+                    // El estudiante NO pagó FOC el periodo anterior
+                    if($cashierIntents[$period]['foc'] > 0){ // Se está intentando cobrar un FOC de un periodo adelantado sin pagar el anterior
+                        $error = 'Se intentó cobrar el FOC del periodo ' . $period . ' sin haber cobrado los FOCs anteriores';
+                        break;
+                    }
+                }
+        
+                $pendingFOCs = 0;
+                foreach($focDebt as $signature => $to_pay){
+                    if($to_pay > 0){
+                        $pendingFOCs++;
+                    }                    
+                }
+                if($pendingFOCs === 0){
+                    // El estudiante no tiene FOCs pendientes por pagar
+                    if($cashierIntents[$period]['foc'] > 1){ // Se está intentando cobrar uno o más FOCs cuando el estudiante no debe pagar nada
+                        $error = 'El estudiante no tiene necesidad de pagar FOC en el periodo ' . $period;
+                        break;
+                    }
+                }
+        
+                if($pendingFOCs > 0 && $cashierIntents[$period]['foc'] === 0){
+                    // El estudiante tiene FOCs pendientes opr pagar y no se le está cobrando en esta transacción
+                    // Por lo tanto, no ha pagado el FOC de este periodo
+                    $previousFOCWasPaid = false;
+                }
+                
+
+                var previousMonthWasFullPaid = true
+                var manteinMonthSucession = true
+                for(let month in accountStates.data[period]){
+                    var currentAccountState = accountStates.data[period][month]
+                    var msgTemplate = 'el mes ' + month + ' del ' + period
+
+                    if(studentIntents[period].months[month] === undefined){ // El mes no se encuentra entre los conceptos
+                        var monthNumber = GetMonthNumberByName(month)
+                        if(parseInt(monthNumber) === parseInt(youngestPayableMonth[period])){ // Es el primer mes pagable y no hay ninguna intención de cobrarlo
+                            error = 'El primer mes pagable es ' + msgTemplate + '. Pero ese mes no se encuentra entre los conceptos'
+                            break
+                        }
+
+                        // El estudiante no ha pagado el primer mes pagable
+                        if(currentAccountState.paid === 0){
+                            previousMonthWasFullPaid = false
+                            manteinMonthSucession = false
+                        }
+                        continue
+                    }
+                    else{
+                        if(manteinMonthSucession === false){ // Se está intentando pagar un mes por adelantado
+                            error = 'Se está intentando cobrar ' + msgTemplate + ' por adelantado sin haber pagado los meses anteriores'
+                        }
+                    }
+                    
+                    var currentIntent = studentIntents[period].months[month]
+
+                    if(previousMonthWasFullPaid === false){
+                        // El mes anterior no ha sido pagado por completo con una Mensualidad o Saldo Mensualidad
+                        if(currentIntent.paid === 1 || currentIntent.debt === 1 || currentIntent.partial === 1 || currentIntent.remaining === 1){
+                            // Se intentó cobrar una Mensualidad, Saldo Mensualidad, Diferencia Mensualidad, Abono Mensualidad
+                            // Sin que los meses anteriores fuesen pagados por completo
+                            error = 'Se intentó cobrar un concepto de mensualidad para ' + msgTemplate + ' sin haber pagado los meses anteriores'
+                            break
+                        }
+                    }
+
+                    if(currentAccountState.paid === 1){
+                        if(currentIntent.paid === 1 || currentIntent.debt === 1 || currentIntent.partial === 1 || currentIntent.remaining === 1){
+                            // Se intentó cobrarle una mensualidad, diferencia mensualidad o abono mensualidad a un mes que ya está pagado
+                            error = 'El estudiante ya está solvente en ' + msgTemplate
+                            break
+                        }
+                    }
+
+                    if(currentAccountState.paid === 0 && currentAccountState.debt === 1){
+                        // El estudiante NO ha pagado el mes y está moroso
+                        if((currentIntent.paid === 1 || currentIntent.remaining === 1) && currentIntent.debt === 0){ // Intentando pagar el mes sin haber pagado la mora
+                            error = 'El estudiante debe pagar la mora antes de poder pagar ' + msgTemplate
+                            break
+                        }
+
+                        if(currentIntent.partial === 1 && currentIntent.debt === 0){ // Intentando abonar sin haber pagado la mora
+                            error = 'El estudiante debe pagar la mora antes de poder abonar ' + msgTemplate
+                            break
+                        }                           
+                    }
+
+                    if(currentAccountState.paid === 0 && currentAccountState.debt === 0){
+                        // El estudiante NO ha pagado el mes y NO está moroso
+                        if(currentIntent.debt === 1){ // Intentando cobrarle la mora sin estar moroso
+                            error = 'No puedes cobrarle la mora a un estudiante que no está moroso en ' + msgTemplate
+                            break
+                        }
+                    }
+
+                    if(currentAccountState.partial === 1){
+                        // El estudiante ha abonado anteriormente al mes
+                        if(currentIntent.paid === 1){ // Intentando cobrarle una Mensualidad cuando en realidad debería ser un Saldo Mensualidad
+                            error = 'El estudiante ha abonado ' + msgTemplate + '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"'
+                            break
+                        }
+                    }
+
+                    if(currentAccountState.partial === 0){
+                        // El estudiante NO ha abonado anteriormente al mes
+                        if(currentIntent.remaining === 1){ // Intentando cobrarle un Saldo Mensualidad cuando el estudiante no ha abonado nada
+                            error = 'El estudiante ha abonado ' + msgTemplate + '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"'
+                            break
+                        }
+                    }
+
+                    // Si llega hasta acá es que todas las validaciones de conceptos están bien
+                    if(currentIntent.paid === 0 && currentIntent.remaining === 0){
+                        // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
+                        previousMonthWasFullPaid = false
+                    }
+                }
+
+                if(error !== '')
+                    break
+            }
+        }
+
+        /*
+        
+
+        
+
+        if(error === ''){
+            Swal.fire({
+            title: "Confirmación",
+            html: "¿Desea crear la factura?",
+            showCancelButton: true,
+            confirmButtonText: "Proceder",
+            denyButtonText: 'Cancelar',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    myForm.submit()
+                }
+            });
+        }
+        else{
+            Swal.fire({
+                title: "Error",
+                icon:'error',
+                html: error,
+            })            
+        }
+        */
+
         var focCount = 0
         if(error === ''){
-            // Comprovamos si seleccionó FOC
+            // Comprobamos si seleccionó FOC
             for(let i = 0; i < selectedProducts.length; i++){
                 var product = selectedProducts[i]
                 if(product.name.includes('FOC')){
                     focCount++
                 }
-            }    
+            }
 
             var consecutiveMonths = 0
             // Por cada uno de los periodos, validamos que haya escogido meses consecutivos empezando por el primero
@@ -24,10 +245,7 @@
                     cyclesMade++
                     for(let i = 0; i < selectedProducts.length; i++){
                         var product = selectedProducts[i]
-                        if(
-                            product.period !== period.name ||
-                            product.name.includes('FOC')
-                        )
+                        if(product.simple === 1)
                             continue;
 
                         if(parseInt(product.month) === nextMonth){
@@ -46,7 +264,7 @@
             })   
 
             if(selectedProducts.length !== consecutiveMonths + focCount)
-                    error = 'Debes seleccionar meses consecutivos y empezar por el primero'
+                error = 'Debes seleccionar meses consecutivos y empezar por el primero'
         }
 
         // Validar que haya pagado por completo un periodo anterior para intentar pagar el siguiente

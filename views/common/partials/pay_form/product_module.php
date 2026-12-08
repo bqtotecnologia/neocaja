@@ -1,7 +1,7 @@
 <script>
     function RebuildProductOptions(){
         const selectOptions = Array.from(productSelect.children)
-        const firstOption = selectOptions[0].cloneNode()
+        const firstOption = selectOptions[0].cloneNode() // La primera opción es la que dice "Seleccione un producto"
         
         selectOptions.forEach((op) => { op.remove() })
 
@@ -9,7 +9,7 @@
         productSelect.appendChild(firstOption)
 
         productList.forEach((product) => {
-            if(selectedIdx.includes(product.idx))
+            if(selectedIdx.includes(product.idx) && product.simple === 0 &&  product.real_name !== 'FOC')
                 return
 
             var option = document.createElement('option')
@@ -26,12 +26,13 @@
         selectedProductBs.innerHTML = ''
     }
 
-    function DisplayProductPrice(usdPrice){
+    function DisplayProductDetails(targetProduct){
         selectedProductBsContainer.classList.remove('d-none')
         selectedProductBsContainer.classList.remove('spawn-soft-slide-down-hide')
         selectedProductBsContainer.classList.add('spawn-soft-slide-down-long')
         addProductBtn.disabled = false
-        selectedProductBs.innerHTML = GetPrettyCiphers(usdPrice * usdValue)
+        selectedProductBs.innerHTML = GetPrettyCiphers(targetProduct.price * usdValue)
+        selectedProductDescription.innerHTML = targetProduct.help
     }
 
     function CleanProductDetails(){
@@ -47,7 +48,7 @@
 
         var idx = e.target.value
         const selectedProduct = productList[idx]
-        DisplayProductPrice(selectedProduct.price)   
+        DisplayProductDetails(selectedProduct)   
     }
 
     function AddProductToCart(){
@@ -84,6 +85,7 @@
         selectedIdx = newIdxs
         CalculateCartTotal()
         RebuildProductOptions()
+        CleanProductDetails()
 
         if(selectedProducts.length === 0)
             HideProceedButton()

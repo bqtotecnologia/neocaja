@@ -25,6 +25,7 @@ include_once '../../models/coin_model.php';
 include_once '../../models/product_model.php';
 include_once '../../models/account_model.php';
 include_once '../../models/invoice_model.php';
+include_once '../../models/absolution_model.php';
 
 $global_vars_model = new GlobalVarsModel();
 $transfers_model = new TransfersModel();
@@ -33,6 +34,7 @@ $coin_model = new CoinModel();
 $product_model = new ProductModel();
 $account_model = new AccountModel();
 $invoice_model = new InvoiceModel();
+$absolution_model = new AbsolutionModel();
 
 $target_account = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
 $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
@@ -41,10 +43,11 @@ $reversed_periods = array_reverse($periods);
 $payableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periods);
 
 $accountStates = [];
-$paidFOCs = [];
+$focDebt = [];
 foreach($reversed_periods as $period){
+    $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
     $accountStates[$period['nombreperiodo']] = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
-    //$paidFOCs[$period['nombreperiodo']] = $invoice_model->AccountPaidFOCOnPeriod();
+    $focDebt[$period['nombreperiodo']] = $invoice_model->GetFOCDebt($target_account, $period['idperiodo'], $acquittedMonths, 1);
 }
 
 
@@ -72,8 +75,8 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
             <div class="row col-12 col-lg-5 m-0 p-0 p-2 h5 align-items-center">
                 <table class="table animated d-none w-auto m-0 shadowed" id="usd-rate-container">
                     <tr>
-                        <td class="bg-theme text-white text-center fw-bold">Tasa:</td>
-                        <td class="px-3" id="usd-rate-label"></td>
+                        <td class="bg-theme text-white text-center fw-bold" style="border: 1px black solid;">Tasa:</td>
+                        <td class="px-3" style="border: 1px black solid;" id="usd-rate-label"></td>
                     </tr>
                 </table>
             </div>
@@ -105,10 +108,12 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                     </div>
                     <div class="row m-0 p-0 col-12 col-lg 8 justify-content-start align-items-center">
                         <div class="row col-12 m-0 p-0 justify-content-around align-items-center h2 p-2 py-3 px-3 d-none animated" id="selected-product-bs-container" style="border-top: 3px solid #d9dbde!important">
+                            <span class="col-12 text-start h6 pb-3" id="selected-product-description" style="border-bottom: 2px solid #d9dbde!important">
+                            </span>
                             <span class="col text-start fw-bold">
                                 Total Bs.
                                 <span id="selected-product-bs">
-                                    12.212,21
+                                    
                                 </span>
                             </span>
                             <div class="m-0 p-0 w-auto px-1">

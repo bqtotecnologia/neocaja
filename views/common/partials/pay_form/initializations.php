@@ -26,6 +26,7 @@
     const methodDataTable = document.getElementById('payment-method-table')
     const methodHeader = document.getElementById('payment-method-header')
     const selectedProductBs = document.getElementById('selected-product-bs')    
+    const selectedProductDescription = document.getElementById('selected-product-description')
 
     const dateInput = document.getElementById('pay-date')
     const cedulaInput = document.getElementById('document')
@@ -53,7 +54,7 @@
         'Noviembre': 11,
         'Diciembre': 12
     }
-    
+
     let paymentMethods = {}
     const mobile_payments = []
     const transfers = []
@@ -68,6 +69,7 @@
     let proceedToPay = false
 
     let accountStates = {}
+    let focDebt = {}
     let youngestPayableMonths = {}
     let youngestPayablePeriod = null
     let i = 0
@@ -100,15 +102,17 @@
 <?php foreach($payableProducts as $product) { ?>
     <script>        
         var product = {
-            'id': '<?= $product['id'] ?>',
+            'id': parseInt('<?= $product['id'] ?>'),
             'price': parseFloat('<?= $product['price'] ?>'),
             'period': '<?= $product['period'] ?>',
             'month': monthNumbersByName['<?= $product['month'] ?>'],
             'name': "<?= ($product['period'] === '' ? '' : ($product['period'] . ':')) . $product['name'] . ' ' . $product['month'] ?>",
-            'simple': '<?= $product['simple'] ?>',
+            'real_name': '<?= $product['name'] ?>',
+            'help': '<?= $product['help'] ?>',
+            'simple': parseInt('<?= $product['simple'] ?>'),
             'idx': i
         }
-        
+
         i++
         productList.push(product)
 
@@ -132,6 +136,20 @@
             }
 
             accountStates['<?= $period ?>']['<?= $month ?>'] = state
+        </script>
+    <?php } ?>
+<?php } ?>
+
+
+<?php foreach($focDebt as $period => $debtData) { ?>
+    <script>
+        focDebt['<?= $period ?>'] = []
+    </script>
+    <?php foreach($debtData as $signature => $to_pay) { ?>
+        <script>
+            var state = { '<?= $signature ?>': parseFloat('<?= $to_pay ?>') }
+
+            focDebt['<?= $period ?>'].push(state)
         </script>
     <?php } ?>
 <?php } ?>
