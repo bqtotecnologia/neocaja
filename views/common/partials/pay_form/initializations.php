@@ -113,6 +113,9 @@
             'idx': i
         }
 
+        if(product.real_name.includes('FOC-'))
+            product.real_name = 'FOC'
+
         i++
         productList.push(product)
 
@@ -129,10 +132,10 @@
     <?php foreach($monthData as $month => $state) { ?>
         <script>
             var state = {
-                'paid': '<?= $state['paid'] ?>',
-                'debt': '<?= $state['debt'] ?>',
-                'partial': '<?= $state['partial'] ?>',
-                'acquitted': '<?= $state['acquitted'] ?>'
+                'paid': parseInt('<?= $state['paid'] ?>'),
+                'debt': parseInt('<?= $state['debt'] ?>'),
+                'partial': parseInt('<?= $state['partial'] ?>'),
+                'acquitted': parseInt('<?= $state['acquitted'] ?>')
             }
 
             accountStates['<?= $period ?>']['<?= $month ?>'] = state

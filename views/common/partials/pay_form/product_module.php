@@ -9,7 +9,7 @@
         productSelect.appendChild(firstOption)
 
         productList.forEach((product) => {
-            if(selectedIdx.includes(product.idx) && product.simple === 0 &&  product.real_name !== 'FOC')
+            if(selectedIdx.includes(product.idx) && product.simple === 0)
                 return
 
             var option = document.createElement('option')

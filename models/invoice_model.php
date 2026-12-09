@@ -627,6 +627,7 @@ class InvoiceModel extends SQLModel
         
         $timezone = new DateTimeZone('America/Caracas');
         $start_date = new DateTime($target_period['fechainicio'], $timezone);
+        $start_date->setDate($start_date->format('Y'), $start_date->format('m'), '1');
         $finalMonths = [];
         $finalDates = [];
         $found = false;
@@ -635,7 +636,7 @@ class InvoiceModel extends SQLModel
         while(true){
             
             $month = $array_months[$i];
-
+            
             if(intval($start_date->format('m')) === $month)
                 $found = true;
 
@@ -646,7 +647,7 @@ class InvoiceModel extends SQLModel
 
             $date = $start_date->format('Y-m-01');            
             array_push($finalDates, $date);
-            
+
             array_push($finalMonths, $this->month_translate[strval($month)]);
 
             $start_date->modify('+1 month');
