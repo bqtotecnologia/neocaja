@@ -41,6 +41,7 @@ $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
 $reversed_periods = array_reverse($periods);
 
 $payableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periods);
+$partialMonthly = $product_model->GetProductByName('Abono Mensualidad');
 
 $accountStates = [];
 $focDebt = [];
@@ -84,9 +85,9 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
         <section class="row col-12 m-0 p-2 align-items-start animated d-none" id="product-selecting-container">
             <div class="row col-12 col-lg-6 col-xl-7 m-0 p-1 justify-content-center align-items-start">
-                <div class="col-12 border border-black m-0 shadowed bg-light px-0">
+                <div class="col-12 border border-black m-0 shadowed bg-light px-0 mb-5">
                     <div class="col-12 text-center p-0">
-                        <h2 class="col-12 bg-theme text-white text-center fw-bold m-0 p-0 h2">
+                        <h2 class="col-12 bg-theme text-white text-center fw-bold m-0 p-0 h2 py-2">
                             Seleccione y agregue los conceptos que desea pagar
                         </h2>
                     </div>
@@ -123,8 +124,26 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>  
                 
+                
+                <div class="col-12 border border-black m-0 shadowed bg-light px-0 my-2">
+                    <div class="col-12 text-center p-0">
+                        <h2 class="col-12 bg-theme text-white text-center fw-bold m-0 p-0 h2 py-2">
+                            Abonar un monto específico (Bs.)
+                        </h2>
+                    </div>
+                    <div class="row col-12 m-0 p-0 justify-content-start py-3">
+                        <div class="col-9">
+                            <input class="amount-input text-right form-control" type="text" name="partial-payment" id="partial-payment">
+                        </div>
+                        <div class="col-3 text-center">
+                            <button class="btn btn-info m-0 cliff fw-bold" id="add-product-btn" title="Agregar" type="button" onclick="AddSpecificPay()">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>  
             </div>
 
             <div class="row col-12 col-lg-6 col-xl-5 m-0 mt-4 mt-lg-0 p-1 justify-content-center align-items-start">
@@ -152,15 +171,14 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
             </div>
 
             <div class="row col-12 m-0 mt-4 justify-content-center align-items-center animated d-none" id ="proceed-button-container">
-                <button class="btn btn-success m-0 fw-bold mt-5" onclick="ConfirmProceed()">
+                <button class="btn btn-success m-0 fw-bold mt-5" onclick="ConfirmProceed()" type="button">
                     Proceder
                 </button>
             </div>
         </section>
 
-        <section class="row col-12 m-0 p-1 justify-content-center align-items-start d-none mb-5" id="checkout-container">
-
-            <div class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
+        <section class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
+            <div class="row col-12 m-0 p-1 justify-content-center align-items-start mb-5">
                 <div class="col-12 text-center">
                     <h1 class="col-12 h1">Resumen de transacción</h1>
                 </div>

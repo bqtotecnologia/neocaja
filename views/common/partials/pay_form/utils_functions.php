@@ -52,4 +52,8 @@
         const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt", "decrypt"]);
         const box = await encrypt(key, "Hello, World!");
     })()
+
+    function GetMonthNameByNumber(value) {
+        return Object.keys(monthNumbersByName).find(key => monthNumbersByName[key] === value)
+    }
 </script>

@@ -22,8 +22,8 @@
     ];
     
 
-    //$url = 'https://cb.venezolano.com/rs/verifyP2C';
-    $url = 'https://200.35.106.250/rs/verifyP2C';
+    $url = 'https://cb.venezolano.com/rs/verifyP2C';
+    //$url = 'https://200.35.106.250/rs/verifyP2C';
     echo 'Comenzando envío del JSON<br>';
 
     $curl = curl_init($url);

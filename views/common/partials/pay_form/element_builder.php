@@ -15,9 +15,23 @@
         productToDelete.remove()
     }
 
-    function BuildProductRow(product){
+    function DeletePartialProductRows(){
+        const productsToDelete = document.getElementsByClassName('cart-partial')
+        Array.from(productsToDelete).forEach((elem) => {
+            elem.remove()
+        })
+    }
+
+    function DeleteSpecificProductFromCart(idx){
+        cartTable.children[idx].remove()
+    }
+
+    function BuildProductRow(product, partial = false){
         var productRow = document.createElement('tr')
         productRow.id = 'cart-' + product.idx
+        if(partial)
+            productRow.classList.add('cart-partial')
+
         productRow.classList.add('spawn-soft-slide-down-long-for-tables')
 
         var removeCol = BuildProductRemoveColumn(product.idx)
@@ -239,9 +253,8 @@
 
     function ShowCheckout(){
         ScrollToBegin()
-        productContainer.classList.add('disappear')
-        cartContainer.classList.add('disappear')
-        proceedContainer.classList.add('disappear')
+        productSelectingContainer.classList.add('disappear')
+        productSelectingContainer.classList.remove('spawn-soft-slide-down-long')
         checkoutContainer.classList.remove('my-hidden')
         checkoutContainer.classList.add('appear')
     }

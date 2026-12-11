@@ -193,6 +193,10 @@ td, th {
     animation: remove-soft 0.8s forwards;
 }
 
+.im-here{
+    animation: im-here 0.3s forwards;
+}
+
 
 .copied{
     animation: copied 1.0s forwards;
@@ -400,4 +404,16 @@ td, th {
         opacity:0;
         z-index: -1;
     }
+}
+
+@keyframes im-here{
+    0% { transform: rotate(0deg) }
+    14% { transform: rotate(2deg) }
+    28% { transform: rotate(0deg) }
+    42% { transform: rotate(-2deg) }
+    56% { transform: rotate(0deg) }
+    70% { transform: rotate(2deg) }
+    84% { transform: rotate(0deg) }
+    96% { transform: rotate(-2deg) }
+    100% { transform: rotate(0deg) }
 }

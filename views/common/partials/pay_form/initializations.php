@@ -29,6 +29,7 @@
     const selectedProductDescription = document.getElementById('selected-product-description')
 
     const dateInput = document.getElementById('pay-date')
+    const partialPaymentInput = document.getElementById('partial-payment')
     const cedulaInput = document.getElementById('document')
     const priceInput = document.getElementById('price')
     const refInput = document.getElementById('ref')
