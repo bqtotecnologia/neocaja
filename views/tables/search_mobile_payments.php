@@ -11,7 +11,7 @@ $mobile_payments = $mobile_payments_model->GetAllMobilePayments();
 
 <div class="row justify-content-center">
     <div class="col-12 text-center">
-        <h1 class="h1 text-black">Pago móviles para recibir pagos</h1>
+        <h1 class="h1 text-black">Pago móviles recaudadores</h1>
     </div>
 
     <div class="col-12 row justify-content-center px-4">

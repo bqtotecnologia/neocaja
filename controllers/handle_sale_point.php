@@ -58,7 +58,7 @@ if($error === ''){
 }
 
 if($error === ''){
-    $target_bank = $bank_model->GetBankById($bankId);
+    $target_bank = $bank_model->GetIUJOBank($bankId);
     if($target_bank === false)
         $error = 'Banco no encontrado';
 }

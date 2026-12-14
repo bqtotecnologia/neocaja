@@ -33,7 +33,7 @@ include_once '../../utils/FormBuilder.php';
 include_once '../../models/bank_model.php';
 $bank_model = new BankModel();
 
-$banks = $bank_model->GetAllbanks();
+$banks = $bank_model->GetActivebanks();
 
 $display_banks = [];
 

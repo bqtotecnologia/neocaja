@@ -5,17 +5,25 @@ class MobilePaymentsModel extends SQLModel
 { 
     public $SELECT_TEMPLATE = "SELECT
         mobile_payments.id,
-        mobile_payments.phone,
         mobile_payments.bank,
+        mobile_payments.phone_prefix,
+        mobile_payments.phone,
         mobile_payments.document_letter,
         mobile_payments.document_number,
+        mobile_payments.require_bank,
+        mobile_payments.require_ref,
+        mobile_payments.require_date,
+        mobile_payments.require_price,
         mobile_payments.active,
         mobile_payments.created_at,
+        iujo_banks.id as iujo_bank,
         banks.name as bank,
         banks.id as bank_id
         FROM 
         mobile_payments
-        INNER JOIN banks ON banks.id = mobile_payments.bank ";
+        INNER JOIN iujo_banks ON iujo_banks.id = mobile_payments.bank
+        INNER JOIN banks ON banks.id = iujo_banks.bank 
+        ";
 
     public function CreateMobilePayment($data){
         $created = parent::SimpleInsert('mobile_payments', $data);
@@ -34,12 +42,30 @@ class MobilePaymentsModel extends SQLModel
     }
 
     public function GetAllMobilePayments(){
-        $sql = $this->SELECT_TEMPLATE . " ORDER BY mobile_payments.document_number";
+        $sql = $this->SELECT_TEMPLATE . " ORDER BY banks.name";
         return parent::GetRows($sql, true);
     }
 
     public function GetActiveMobilePayments(){
         $sql = $this->SELECT_TEMPLATE . " WHERE mobile_payments.active = 1 ORDER BY mobile_payments.document_number";
         return parent::GetRows($sql, true);
+    }
+
+    public function MobilePaymentIsDeletable($id){
+        $sql = "SELECT
+            remote_payments.id
+            FROM
+            remote_payments
+            INNER JOIN mobile_payments ON (mobile_payments.id = remote_payments.payment_method AND remote_payments.payment_method_type = 'mobile_payment')
+            WHERE
+            mobile_payments.id = $id";
+
+        $result = parent::GetRows($sql, true);
+        return count($result) === 0;
+    }
+
+    public function DeleteMobilePayment($id){
+        $sql = "DELETE FROM mobile_payments WHERE id = $id";
+        return parent::DoQuery($sql);
     }
 }

@@ -1,8 +1,10 @@
-<table class="table table-striped col-12 datatable-date-2">
+<table class="table table-striped col-12 datatable-date-4">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center" style="padding-right:15px !important;">Nº</th>
-            <th class="text-center">Nombre</th>
+            <th class="text-center">Banco</th>
+            <th class="text-center">Código</th>
+            <th class="text-center">Número de cuenta</th>
             <th class="text-center">Fecha de creación</th>
             <th class="text-center">Activo</th>
             <?php if($_SESSION['neocaja_rol'] !== 'SENIAT') { ?>
@@ -19,6 +21,8 @@
             <tr class="h6">
                 <td class="align-middle text-center"><?php echo $count; $count++; ?></td>
                 <td class="align-middle text-center"><?= $bank['name'] ?></td>
+                <td class="align-middle text-center"><?= $bank['code'] ?></td>
+                <td class="align-middle text-center"><?= $bank['account_number'] ?></td>
                 <td class="align-middle text-center"><?= $bank['created_at'] ?></td>
                 <td class="align-middle text-center fw-bold text-<?= $bank['active'] ? 'success' : 'danger' ?>">
                     <?= $bank['active'] ? 'Sí' : 'No' ?>

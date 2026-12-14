@@ -2,7 +2,7 @@
 
 include_once 'SQL_model.php';
 
-class BankAPIModel extends SQLModel
+class ApiConfigModel extends SQLModel
 {    
     public $credentials = [];
 
@@ -19,20 +19,20 @@ class BankAPIModel extends SQLModel
     }
 
     public function GetCredentials(){
-        $sql = "SELECT * FROM bank_api";
+        $sql = "SELECT * FROM api_config";
         return parent::GetRow($sql);
     }
 
     public function EncryptToAES128($data){
         //$vector = openssl_random_pseudo_bytes(openssl_cipher_iv_length('AES-128-CBC')); // Generate a random IV
-        $encryptedData = openssl_encrypt($data, 'AES-128-CBC', $this->credentials['encryption_key'], 0, $this->credentials['encryption_vector']);
-        $encodedData = base64_encode($encryptedData . '::' . $this->credentials['encryption_vector']);
+        $encryptedData = openssl_encrypt($data, 'AES-128-CBC', $this->credentials['vdc_encryption_key'], 0, $this->credentials['vdc_encryption_vector']);
+        $encodedData = base64_encode($encryptedData . '::' . $this->credentials['vdc_encryption_vector']);
         return $encodedData;
     }
 
     public function DecryptFromAES128($encodedData){
-        list($encryptedData, $this->credentials['encryption_vector']) = explode('::', base64_decode($encodedData), 2);
-        $decryptedData = openssl_decrypt($encryptedData, 'AES-128-CBC', $this->credentials['encryption_key'], 0, $this->credentials['encryption_vector']);
+        list($encryptedData, $this->credentials['vdc_encryption_vector']) = explode('::', base64_decode($encodedData), 2);
+        $decryptedData = openssl_decrypt($encryptedData, 'AES-128-CBC', $this->credentials['vdc_encryption_key'], 0, $this->credentials['vdc_encryption_vector']);
         return $decryptedData;
     }
 }

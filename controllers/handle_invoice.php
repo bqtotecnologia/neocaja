@@ -254,7 +254,7 @@ if($error === ''){
             
             $bank_id = $_POST['payment-bank-' . $i];
             if($bank_id !== ''){
-                $target_bank = $bank_model->GetBankById($bank_id);
+                $target_bank = $bank_model->GetIUJOBank($bank_id);
                 if($target_bank === false){
                     $error = "Banco de id $bank_id no encontrado";
                     break;
@@ -366,7 +366,7 @@ while(true){
     
             $bank_id = $_POST['igtf-bank'];
             if($bank_id !== ''){
-                $target_bank = $bank_model->GetBankById($bank_id);
+                $target_bank = $bank_model->GetIUJOBank($bank_id);
                 if($target_bank === false){
                     $error = "Banco de id $bank_id no encontrado en el IGTF";
                     break;

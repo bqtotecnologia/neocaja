@@ -2,17 +2,29 @@
 
 $bankFields = [
     [
-        'name' => 'name',
-        'id' => 'name',
-        'display' => 'Nombre y código',
-        'placeholder' => 'Nombre y código del banco',
-        'type' => 'text',
-        'size' => 8,
-        'max' => 255,
-        'min' => 5,
+        'name' => 'bank',
+        'id' => 'bank',
+        'display' => 'Banco',
+        'placeholder' => '',
+        'type' => 'select',
+        'size' => 12,
         'required' => true,
         'suspicious' => true,
-        'value' => $edit ? $target_bank['name'] : ''
+        'value' => $edit && $form ? $target_bank['bank_id'] : '',
+        'elements' => $form ? $display_banks : []
+    ],
+    [
+        'name' => 'account_number',
+        'id' => 'account_number',
+        'display' => 'Número de cuenta',
+        'placeholder' => 'Número de cuenta',
+        'type' => 'text',
+        'size' => 6,
+        'max' => 20,
+        'min' => 20,
+        'required' => true,
+        'suspicious' => true,
+        'value' => $edit ? $target_bank['account_number'] : ''
     ],
     [
         'name' => 'active',

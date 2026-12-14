@@ -21,7 +21,7 @@
             <tr class="h6">
                 <td class="align-middle text-center"><?php echo $count; $count++; ?></td>
                 <td class="align-middle text-center"><?= $mobile_payment['bank'] ?></td>
-                <td class="align-middle text-center"><?= $mobile_payment['phone'] ?></td>
+                <td class="align-middle text-center"><?= $mobile_payment['phone_prefix'] . '-' . $mobile_payment['phone'] ?></td>
                 <td class="align-middle text-center"><?= $mobile_payment['document_letter'] . '-' . $mobile_payment['document_number'] ?></td>
                 <td class="align-middle text-center"><?= $mobile_payment['created_at'] ?></td>
                 <td class="align-middle text-center fw-bold text-<?= intval($mobile_payment['active']) === 1 ? 'success' : 'danger' ?>">

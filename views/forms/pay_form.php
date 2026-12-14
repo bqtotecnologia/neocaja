@@ -178,6 +178,12 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
         </section>
 
         <section class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
+            <div class="row col-12 m-0 p-0">
+                <button class="btn btn-app">
+                    <i class="fa fa-arrow-left" style="color:green"></i> Regresar
+                </button>
+            </div>
+
             <div class="row col-12 m-0 p-1 justify-content-center align-items-start mb-5">
                 <div class="col-12 text-center">
                     <h1 class="col-12 h1">Resumen de transacción</h1>

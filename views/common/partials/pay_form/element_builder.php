@@ -90,6 +90,12 @@
         return totalCol
     }
 
+    function DestroyCheckoutTable(){
+        Array.from(checkoutCartTable.children).forEach((elem) => {
+            elem.remove()
+        })
+    }
+
 
     function FillSelectWithThisPaymentMethods(methods){
         methodSelect.innerHTML = ''
@@ -255,6 +261,9 @@
         ScrollToBegin()
         productSelectingContainer.classList.add('disappear')
         productSelectingContainer.classList.remove('spawn-soft-slide-down-long')
+        dateContainer.classList.add('disappear')
+        dateContainer.classList.remove('spawn-soft-slide-down-long')
+
         checkoutContainer.classList.remove('my-hidden')
         checkoutContainer.classList.add('appear')
     }

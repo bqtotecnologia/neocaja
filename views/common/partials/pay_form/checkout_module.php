@@ -285,29 +285,27 @@
 
     function ProceedToPay(){
         proceedToPay = true
+        DestroyCheckoutTable()
         ShowCheckout()
         FillCheckoutTable()
     }
 
     async function FillCheckoutTable(){
         var codes = []
+        
         selectedProducts.forEach((product) => {
             codes.push(product.code)
         })
 
-        var response = await GetRealProducts(codes)
-        if(response.status === true){
-            selectedProducts = response.data
-        }
-
         var usdTotal = 0
         selectedProducts.forEach((product) => {
             var row = BuildProductRow(product)
+            row.children[0].remove()
             checkoutCartTable.appendChild(row)
             usdTotal += product.price
         })
 
-        document.getElementById('checkout-total-usd').innerHTML = usdTotal
+        document.getElementById('checkout-total-usd').innerHTML = GetPrettyCiphers((usdTotal).toFixed(2))
         var vesTotal = GetPrettyCiphers((usdTotal * usdValue).toFixed(2))
         document.getElementById('checkout-total-bs').innerHTML = vesTotal
         totalToPay.innerHTML = vesTotal

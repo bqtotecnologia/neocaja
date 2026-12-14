@@ -15,18 +15,34 @@ if($edit){
     }  
 }
 
-if($error === '' && $edit){
+if($error === ''){
     include_once '../../models/bank_model.php';
     $bank_model = new BankModel();
-    $target_bank = $bank_model->GetBankById($id);
-    if($target_bank === false){
-        $error = 'Banco no encontrado';
+
+    if($edit){
+        $target_bank = $bank_model->GetIUJOBank($id);
+        if($target_bank === false)
+            $error = 'Banco no encontrado';
+        else
+            $deletable = $bank_model->BankIsDeletable($id);
     }
 }
 
 if($error !== ''){
     header("Location: $base_url/views/tables/search_bank.php?error=$error");
     exit;
+}
+
+$banks = $bank_model->GetAllbanks();
+$display_banks = [];
+
+foreach($banks as $bank){
+    $to_add = [
+        'value' => $bank['id'],
+        'display' => '[' . $bank['code'] . '] ' . $bank['name']
+    ];
+
+    array_push($display_banks, $to_add);
 }
 
 include_once '../common/header.php';
@@ -36,7 +52,7 @@ include_once '../../utils/FormBuilder.php';
 $formBuilder = new FormBuilder(
     '../../controllers/handle_bank.php',    
     'POST',
-    ($edit ? 'Editar' : 'Registrar nuevo') . ' banco',
+    ($edit ? 'Editar' : 'Registrar nuevo') . ' banco recaudador',
     ($edit ? 'Editar' : 'Registrar'),
     '',
     $bankFields
@@ -52,6 +68,18 @@ $formBuilder = new FormBuilder(
     <div class="col-12 justify-content-center px-5 mt-4">            
         <?php $formBuilder->DrawForm(); ?>
     </div>
+    <?php if($edit) { ?>
+        <?php if($deletable) { ?>
+            <div class="row col-12 m-0 p-0 justify-content-center my-4">
+                <form class="confirm-form" method="POST" action="../../controllers/delete_iujo_bank.php">
+                    <input type="hidden" name="id" value="<?= $target_bank['id'] ?>">
+                    <button class="btn btn-danger">
+                        Borrar banco recaudador
+                    </button>
+                </form>
+            </div>
+        <?php } ?>
+    <?php } ?>
 </div>
 
 <?php include_once '../common/footer.php'; ?>

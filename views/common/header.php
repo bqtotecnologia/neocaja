@@ -179,14 +179,14 @@
                         </ul>
                       </li>
 
-                      <li><a><i class="fa fa-exchange"></i> Cuentas de depósito <span class="fa fa-chevron-down"></span></a>
+                      <li><a><i class="fa fa-exchange"></i> Medios de recaudación <span class="fa fa-chevron-down"></span></a>
                         <ul class="nav child_menu">
                           <li><a href="<?= $base_url ?>/views/tables/search_mobile_payments.php">Pago móvil</a></li>
                           <li><a href="<?= $base_url ?>/views/tables/search_transfers.php">Transferencias</a></li>
                         </ul>
                       </li>
 
-                      <li><a><i class="fa fa-bank"></i> Bancos <span class="fa fa-chevron-down"></span></a>
+                      <li><a><i class="fa fa-bank"></i> Bancos recaudadores <span class="fa fa-chevron-down"></span></a>
                         <ul class="nav child_menu">
                           <?php if(Auth::UserLevelIn(['Cajero', 'Super', 'Administrador'])){ ?>
                             <li><a href="<?= $base_url ?>/views/forms/bank_form.php">Crear banco</a></li>

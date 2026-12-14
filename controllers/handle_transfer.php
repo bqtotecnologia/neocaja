@@ -40,7 +40,7 @@ if($error === ''){
     include_once '../models/bank_model.php';
     $bank_model = new BankModel();
 
-    $target_bank = $bank_model->GetBankById($cleanData['bank']);
+    $target_bank = $bank_model->GetIUJOBank($cleanData['bank']);
     if($target_bank === false)
         $error = 'Banco no encontrado';
 }

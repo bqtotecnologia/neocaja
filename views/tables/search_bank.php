@@ -6,12 +6,12 @@ include '../../views/common/header.php';
 include_once '../../models/bank_model.php';
 $bank_model = new BankModel();
 
-$banks = $bank_model->GetAllBanks();
+$banks = $bank_model->GetIUJOBanks();
 ?>
 
 <div class="row justify-content-center">
     <div class="col-12 text-center">
-        <h1 class="h1 text-black">Lista de los bancos</h1>
+        <h1 class="h1 text-black">Lista de los bancos recaudadores</h1>
     </div>
 
     <div class="col-12 row justify-content-center px-4">

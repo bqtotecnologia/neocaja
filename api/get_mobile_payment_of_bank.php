@@ -1,6 +1,6 @@
  <?php
-    include_once '../models/bank_api_model.php';
-    $bank_api = new BankAPIModel();
+    include_once '../models/api_config_model.php';
+    $bank_api = new ApiConfigModel();
 
     $to_send = [
         'referencia' => '123456789012',
@@ -17,7 +17,7 @@
     echo 'JSON encriptado <br>';
 
     $data = [
-        'ht' => $bank_api->credentials['ht'],
+        'ht' => $bank_api->credentials['vdc_ht'],
         'dt' => $encryptedJson
     ];
     
