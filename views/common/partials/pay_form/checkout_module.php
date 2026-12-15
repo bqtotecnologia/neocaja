@@ -258,9 +258,11 @@
     }
 
     async function ConfirmRegisterPayment(){
+        var bank = bankSelect.options[bankSelect.selectedIndex].text
         var message = "¿Los datos ingresados son correctos? <br>"
         message += "Fecha: <strong>" + fixedRateDate + "</strong> <br>"
-        message += "Cédula: <strong>" + cedulaInput.value + "</strong> <br>"
+        message += "Banco: <strong>" + bank + "</strong> <br>"
+        message += "Cédula: <strong>" + documentNumberInput.value + "</strong> <br>"
         message += "Número de referencia: <strong>" + refInput.value + "</strong> <br>"
         message += "Monto: <strong>" + priceInput.value + "</strong> <br>"
         var response = await Swal.fire({
@@ -311,6 +313,52 @@
         totalToPay.innerHTML = vesTotal
     }
 
+    function DisplayPaymentMethods(paymentType){
+        if(paymentMethodSelected !== paymentType && paymentMethodSelected !== '')
+            HideAllPaymentMethods()
+
+        paymentMethodSelected = paymentType
+        const targetContainer = document.getElementById(paymentType + '_banks')
+        
+        if(targetContainer !== null){
+            targetContainer.classList.remove('d-none')
+            targetContainer.classList.add('spawn-soft-slide-down-long')
+        }
+    }
+
+    function HideAllPaymentMethods(){
+        const buttons = document.getElementsByClassName('bank_selecting_button')
+        Array.from(buttons).forEach((btn) => {
+            btn.classList.remove('spawn-soft-slide-down-long')
+            btn.classList.add('remove-soft-long')
+        })
+        
+    }
+
+    function ShowMobilePaymentData(mobilePaymentId){
+        if(mobilePaymentSelected !== mobilePaymentId && mobilePaymentSelected !== '')
+            HideMobilePaymentData()
+
+        mobilePaymentSelected = mobilePaymentId
+        const rows = document.getElementsByClassName('mobile-payment-' + mobilePaymentId)
+        Array.from(rows).forEach((row) => {
+            row.classList.remove('d-none')
+            row.classList.add('spawn-soft-slide-down-long')
+        })
+
+        mobilePaymentPayDataContainer.classList.remove('d-none')
+        mobilePaymentPayDataContainer.classList.add('spawn-soft-slide-down-long')
+    }
+
+    function HideMobilePaymentData(){
+        const rows = document.getElementsByClassName('mobile-payment-info')
+        Array.from(rows).forEach((row) => {
+            row.classList.remove('spawn-soft-slide-down-long')
+            row.classList.add('remove-soft-long')
+        })
+    }
+    
+    
     function SelectPaymentMethodType(paymentType){
         ResetPaymentMethodDisplay()
 
@@ -345,7 +393,7 @@
         methodSelect.value = ''
         priceInput.value = '0,00'
         refInput.value = ''
-        cedulaInput.value = ''
+        documentNumberInput.value = ''
 
         HidePaymentData()
         HideInputs()
@@ -353,32 +401,33 @@
     }
 
     async function RegisterPayment(){
+        if(selectedProducts.length < 1)
+            return
+
         var error = ''
 
-        if([cedulaInput.value, refInput.value, priceInput.value, methodSelect.value, methodTypeSelect.value, captureInput.value].includes(''))
-            error = 'Se requieren de todos los datos para registrar el pago. (Cédula del emisor, número de referencia y monto)'
+        if([bankSelect.value, documentLetterInput.value, documentNumberInput.value, refInput.value, priceInput.value, captureInput.value].includes(''))
+            error = 'Se requieren de todos los datos para registrar el pago. (Banco, cédula del emisor, número de referencia, monto y comprobante de pago)'
 
-        if(!availablePaymentMethods.includes(methodTypeSelect.value))
+        if(!availablePaymentMethods.includes(paymentMethodSelected))
             error = 'Tipo de método de pago inválido'
 
         if(error === ''){
-            var price = priceInput.value.replaceAll('.', '').replaceAll(',', '.')
-            var to_pay = totalToPay.innerHTML.replace('.', '')
-            var to_pay = to_pay.replace(',', '.')
-            
-            if(price !== to_pay)
-                error = 'El monto no coindice con el total a pagar'
+            if(refInput.value.length < 6)
+                error = 'Debe escribir la referencia completa'
         }
 
         if(error === ''){
-            if(refInput.value.length < 6)
-                error = 'La referencia debe tener un mínimo de 6 caracteres y deben ser los últimos 6 dígitos.'
+            var price = priceInput.value.replaceAll('.', '').replaceAll(',', '.')
+            
+            if(price !== finalPrice)
+                error = 'El monto no coindice con el total a pagar'
         }
 
         if(error === ''){
             const fileSize = captureInput.files[0].size            
             if(fileSize >= maxCaptureSize){
-                error = 'La imagen seleccionada supera el límite de tamaño (1Mb).'
+                error = 'La imagen seleccionada supera el límite de tamaño (1Mb)'
             }
         }
 
@@ -393,20 +442,29 @@
         else{
             var confirm = null
             confirm = await ConfirmRegisterPayment()
-            if(confirm)
-                TryRegisterPayment()
-        }
-    }
+            if(confirm){
+                var reader = new FileReader();
+                var file = captureInput.files[0];
+                var base64Image = ''
+                reader.readAsDataURL(file);
+                reader.onloadend = () => {
+                    base64Image = reader.result
+                };
 
-    function TryRegisterPayment(){
-        
-        var data = {
-            'products': selectedProducts,
-            'payment_method': methodSelect.value,
-            'payment_method_type': methodTypeSelect.value,
-        }
+                var payData = {
+                    'bank': bankSelect.value,
+                    'ref': refInput.value,
+                    'document_letter': documentLetterInput.value,
+                    'document_number': documentNumberInput.value,
+                    'price': price,
+                    'image': base64Image
+                }
 
-        CreateFormInputs(data)
-        checkoutInputContainer.submit()
+                const response = await TryRegisterPayment(payData)
+                if(response.status === true){
+                    alert('Bien :D')
+                }
+            }
+        }
     }
 </script>

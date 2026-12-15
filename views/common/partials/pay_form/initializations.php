@@ -16,13 +16,12 @@
     const usdRateContainer = document.getElementById('usd-rate-container')
     const productSelectingContainer = document.getElementById('product-selecting-container')
     const proceedButtonContainer = document.getElementById('proceed-button-container')
+    const mobilePaymentPayDataContainer = document.getElementById('mobile-payment-pay-data-container')
 
     const totalUSDLabel = document.getElementById('total-usd')
     const totalVESLabel = document.getElementById('total-bs')
     const totalToPay = document.getElementById('total-to-pay')
 
-    const methodTypeSelect = document.getElementById('payment-method-type')
-    const methodSelect = document.getElementById('payment-method')
     const methodDataTable = document.getElementById('payment-method-table')
     const methodHeader = document.getElementById('payment-method-header')
     const selectedProductBs = document.getElementById('selected-product-bs')    
@@ -30,7 +29,9 @@
 
     const dateInput = document.getElementById('pay-date')
     const partialPaymentInput = document.getElementById('partial-payment')
-    const cedulaInput = document.getElementById('document')
+    const bankSelect = document.getElementById('pay-bank')
+    const documentLetterInput = document.getElementById('document-letter')
+    const documentNumberInput = document.getElementById('document-number')
     const priceInput = document.getElementById('price')
     const refInput = document.getElementById('ref')
     const captureInput = document.getElementById('capture')
@@ -39,7 +40,7 @@
     const addProductBtn = document.getElementById('add-product-btn')
 
     const maxCaptureSize = 1024 * 1024 // 1MB
-    const availablePaymentMethods = ['mobile_payment', 'transfer']
+    const availablePaymentMethods = ['mobile_payment']
 
     const monthNumbersByName = {
         'Enero': 1,
@@ -74,9 +75,10 @@
     let youngestPayableMonths = {}
     let youngestPayablePeriod = null
     let i = 0
+    let finalPrice = 0
+    let paymentMethodSelected = ''
+    let mobilePaymentSelected = ''
 
-    methodTypeSelect.addEventListener('change', function(e) { SelectPaymentMethodType(e.target.value) })
-    methodSelect.addEventListener('change', function(e) { SelectPaymentMethod(e.target.value, methodTypeSelect.value) })
     captureInput.addEventListener('change', function(e) { DisplayLoadedImage() })
 
     $('#product-select').on('select2:select', async function (e) {

@@ -18,7 +18,8 @@ class MobilePaymentsModel extends SQLModel
         mobile_payments.created_at,
         iujo_banks.id as iujo_bank,
         banks.name as bank,
-        banks.id as bank_id
+        banks.id as bank_id,
+        banks.image
         FROM 
         mobile_payments
         INNER JOIN iujo_banks ON iujo_banks.id = mobile_payments.bank

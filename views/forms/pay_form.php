@@ -1,6 +1,7 @@
 <?php
 $admitted_user_types = ['Estudiante'];
 include_once '../../utils/validate_user_type.php';
+include_once '../../utils/phones_and_letters.php';
 
 $error = '';
 include_once '../../models/siacad_model.php';
@@ -26,6 +27,7 @@ include_once '../../models/product_model.php';
 include_once '../../models/account_model.php';
 include_once '../../models/invoice_model.php';
 include_once '../../models/absolution_model.php';
+include_once '../../models/bank_model.php';
 
 $global_vars_model = new GlobalVarsModel();
 $transfers_model = new TransfersModel();
@@ -35,6 +37,7 @@ $product_model = new ProductModel();
 $account_model = new AccountModel();
 $invoice_model = new InvoiceModel();
 $absolution_model = new AbsolutionModel();
+$bank_model = new BankModel();
 
 $target_account = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
 $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
@@ -54,6 +57,7 @@ foreach($reversed_periods as $period){
 
 $global_vars = $global_vars_model->GetGlobalVars(true);
 $transfers = $transfers_model->GetActiveTransfers();
+$banks = $bank_model->GetAllbanks();
 $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
 ?>
@@ -177,9 +181,9 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
             </div>
         </section>
 
-        <section class="row col-12 m-0 p-1 justify-content-center align-items-start my-hidden mb-5" id="checkout-container">
+        <section class="row col-12 m-0 p-1 justify-content-center align-items-start mb-5 d-none" id="checkout-container">
             <div class="row col-12 m-0 p-0">
-                <button class="btn btn-app">
+                <button class="btn btn-app" type="button" onclick="ReshowProductSelecting()">
                     <i class="fa fa-arrow-left" style="color:green"></i> Regresar
                 </button>
             </div>
@@ -210,7 +214,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                     </table>
                 </div>
     
-                <div class="row m-0 p-0 col-12 text-center justify-content-center mt-3">
+                <div class="row m-0 p-0 col-12 text-center justify-content-center mt-5">
                     <table class="col-10 col-lg-6">
                         <tr>
                             <td class="bg-theme fw-bold p-1 text-white h2">TOTAL A PAGAR</td>
@@ -223,56 +227,99 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                     <div class="col-12 text-center mt-3">
                         <h2 class="col-12 h2">Escoger método de pago</h2>
                     </div>
-    
-                    <div class="row m-0 p-0 col-12 text-center mt-3 justify-content-center">
-                        <select class="form-control col-12 col-lg-5" id="payment-method-type">
-                            <option value="">¿Cómo desea pagar?</option>
-                            <option value="mobile_payment">Pago móvil</option>
-                            <option value="transfer">Transferencia</option>
-                        </select>
-                    </div>                
-    
-                     <div class="row m-0 p-0 col-12 text-center mt-3 d-none justify-content-center" id="payment-method-container">
-                        <select class="form-control col-12 col-lg-5" id="payment-method">
-                        </select>
+
+                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center">
+                        <div class="col">
+                            <button class="h2 remote-payment-method-button" onclick="DisplayPaymentMethods('mobile_payment')">
+                                Pago móvil
+                            </button>
+                        </div>
                     </div>
-    
-                    <div class="row m-0 p-0 col-12 text-center mt-5 justify-content-center h2 text-black text-center" id="payment-method-header">
+
+                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center py-3 d-none" id="mobile_payment_banks">
+                        <?php foreach($mobile_payments as $mobile_payment) { ?>
+                            <div class="col">
+                                <img 
+                                    onclick="ShowMobilePaymentData('<?= $mobile_payment['id'] ?>')"
+                                    class="m-0 p-0 cursor-pointer bank_selecting_button"
+                                    src="<?= $base_url ?>/images/banks/<?= $mobile_payment['image'] ?>" 
+                                    alt="<?= $mobile_payment['bank'] ?>"                                    
+                                    width="250" 
+                                >
+                            </div>
+                        <?php } ?>
                     </div>
-    
-                    <div class="row m-0 p-0 col-12 text-center my-3 d-none justify-content-center" id="payment-method-display">
+
+                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center">
                         <table class="col-lg-5 table text-center h5" id="payment-method-table">                        
+                            <?php foreach($mobile_payments as $mobile_payment) { ?>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $mobile_payment['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Documento</td>
+                                    <td class="border border-black"><?= $mobile_payment['document_letter'] . '-' . $mobile_payment['document_number'] ?></td>
+                                </tr>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $mobile_payment['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Teléfono</td>
+                                    <td class="border border-black"><?= $mobile_payment['phone_prefix'] . '-' . $mobile_payment['phone'] ?></td>
+                                </tr>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $mobile_payment['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Banco</td>
+                                    <td class="border border-black"><?= $mobile_payment['bank'] ?></td>
+                                </tr>
+                            <?php } ?>
                         </table>
                     </div>
     
     
-                    <form enctype="multipart/form-data" class="row m-0 p-0 col-12 col-lg-5 my-3 d-none" id="checkout-inputs-container" method="POST" action="<?= $base_url ?>/controllers/handle_remote_payment.php">
-                        <input type="hidden" name="cedula" value="<?= $_SESSION['neocaja_cedula'] ?>">
+                    <div class="row m-0 p-0 col-12 col-lg-5 my-3 d-none" id="mobile-payment-pay-data-container">
                         <div class="row col-12 m-0 p-0 align-items-center my-1">
-                            <h3 class="col-12 text-center h3">Tras realizar la transacción registre los siguientes datos</h3>
+                            <h3 class="col-12 text-center h3">Tras realizar el pago móvil registre los siguientes datos</h3>
                         </div>
                         <div class="row col-12 m-0 p-0 align-items-center my-1">
-                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="document">Cédula del emisor</label>
-                            <input name="document" class="col-12 col-lg-7 form-control" id="document" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="document">Banco del emisor</label>
+                            <div class="col-12 col-lg-7 p-0">
+                                <select class="select2" id="pay-bank">
+                                    <option value="">&nbsp;</option>
+                                    <?php foreach($banks as $bank) { ?>
+                                        <option value="<?= $bank['id'] ?>"><?= $bank['name'] ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
                         </div>
-    
+
                         <div class="row col-12 m-0 p-0 align-items-center my-1">
                             <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="ref">Referencia de la transacción</label>
-                            <input name="ref" class="col-12 col-lg-7 form-control" id="ref" type="text" minlength="6" placeholder="Referencia completa" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                            <input value="123456" class="col-12 col-lg-7 form-control" autocomplete="off" id="ref" type="text" maxlength="11" minlength="6" placeholder="Referencia completa" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
                         </div>
+
+                        <div class="row col-12 m-0 p-0 align-items-center my-1">
+                            <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="document-number">Cédula del emisor</label>
+                            <select class="col-lg-1 form-control" id="document-letter">
+                                <option value="">&nbsp;</option>
+                                <?php foreach($document_letters as $letter) { ?>
+                                    <option value="<?= $letter ?>" <?= $letter === 'V' ? 'selected' : '' ?> ><?= $letter ?></option>
+                                <?php } ?>
+                            </select>
+                            <input value="2134925" class="col-11 col-lg-6 form-control" autocomplete="off" id="document-number" placeholder="Cédula de quien pagó" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                        </div>  
     
                         <div class="row col-12 m-0 p-0 align-items-center my-1">
                             <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="price">Monto de la transacción</label>
-                            <input name="price" class="col-12 col-lg-7 form-control text-right amount-input" id="price" type="text" required>
+                            <input value="5.000,00" class="col-12 col-lg-7 form-control text-right amount-input" autocomplete="off" id="price" type="text" required>
                         </div>
     
                         <div class="row col-12 m-0 p-0 align-items-center my-1">
                             <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="capture">Capture o comprobante de pago <br> (Máximo 1Mb)</label>
-                            <input name="capture" class="col-12 col-lg-7 text-right h6" required id="capture" type="file" accept="image/png, image/jpg, image/jpeg" required>
+                            <input class="col-12 col-lg-7 text-right h6 m-0" required id="capture" type="file" accept="image/png, image/jpg, image/jpeg" required>
                         </div>
                         <div class="row col-12 m-0 p-0 align-items-center justify-content-center my-1">
                             <figure class="col-12 col-lg-8 h6">
-                                <img class="col-12" src="" alt="" id="capture-displayer">
+                                <img 
+                                class="col-12"
+                                src=""
+                                alt="" 
+                                id="capture-displayer"
+                                onclick="ZoomInImage(this.src)"
+                                >
                             </figure>
                         </div>
     
@@ -281,7 +328,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                                 Confirmar
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
         </section>

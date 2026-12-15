@@ -259,6 +259,7 @@
 
         totalUSDLabel.innerHTML = GetPrettyCiphers(usdTotal)
         totalVESLabel.innerHTML = GetPrettyCiphers(vesTotal)
+        finalPrice = vesTotal
     }
 
     async function CheckUSDRateOfDay(){
@@ -292,7 +293,6 @@
             fixedRateDate = splits[2] + '/' + splits[1] + '/' + splits[0]
             rateDate = date                    
             usdValue = parseFloat(fetchResult['data'])
-            checkoutInputContainer.appendChild(CreateHiddenInput('date', rateDate))
             ShowProductSelecting()
             usdRateLabel.innerHTML = usdValue
             usdRateContainer.classList.remove('d-none')

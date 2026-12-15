@@ -149,12 +149,20 @@ td, th {
     transition:1.5s;
 }
 
-.appear{
-    animation: show-checkout 2.0s forwards;    
+.appear-slide-to-right{
+    animation: appear-slide-to-right 2.0s forwards; 
 }
 
-.disappear{
-    animation: hide-pay-form 1.0s forwards;   
+.appear-slide-to-left{
+    animation: appear-slide-to-left 2.0s forwards; 
+}
+
+.disappear-slide-to-right{
+    animation: disappear-slide-to-right 2.0s forwards; 
+}
+
+.disappear-slide-to-left{
+    animation: disappear-slide-to-left 2.0s forwards; 
 }
 
 .spawn-soft{
@@ -183,6 +191,29 @@ td, th {
     z-index:0;
     -webkit-transform-origin-y: top;
     animation: spawn-soft-slide-down-hide 0.3s forwards;
+}
+
+.remote-payment-method-button{
+    transition: 0.25s;
+    border-radius: 5px;    
+    background: #2A3F54;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.remote-payment-method-button:hover{    
+    background: #1c2a38;
+    letter-spacing: 1px;
+}
+
+.bank_selecting_button{
+    border: 2px black solid;
+    transition: 0.3s;
+}
+
+.bank_selecting_button:hover{
+    transform:scale(1.03);
 }
 
 .remove-soft{
@@ -314,7 +345,9 @@ td, th {
 
 /* End Datatable styles */
 
-@keyframes hide-pay-form {
+/* Animations */
+
+@keyframes disappear-slide-to-left {
   0% {
     opacity: 1;
     transform: translateX(0);
@@ -328,11 +361,27 @@ td, th {
   100%{
     opacity: 0;
     transform: translateX(-100vw);
-    display:none;
   }
 }
 
-@keyframes show-checkout {
+@keyframes disappear-slide-to-right {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }  
+
+  99%{
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+
+  100%{
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes appear-slide-to-left {
   0% {
     opacity:0;
     transform: translateX(100vw);
@@ -341,6 +390,23 @@ td, th {
   50%{
     opacity:0;
     transform: translateX(100vw);    
+  }
+
+  100%{
+    opacity:1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes appear-slide-to-right {
+  0% {
+    opacity:0;
+    transform: translateX(-100vw);
+  }  
+
+  50%{
+    opacity:0;
+    transform: translateX(-100vw);
   }
 
   100%{

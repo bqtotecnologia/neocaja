@@ -248,24 +248,32 @@
 
         productSelectingContainer.classList.remove('d-none')
         productSelectingContainer.classList.add('spawn-soft-slide-down-long')
-        
-        /*
-        cartContainer.classList.add('spawn-soft-slide-down-long')
-        cartContainer.classList.remove('d-none')
-        proceedContainer.classList.add('spawn-soft-slide-down-long')
-        proceedContainer.classList.remove('d-none')
-        */
     }
 
     function ShowCheckout(){
         ScrollToBegin()
-        productSelectingContainer.classList.add('disappear')
+        productSelectingContainer.classList.add('remove-soft-long')
         productSelectingContainer.classList.remove('spawn-soft-slide-down-long')
-        dateContainer.classList.add('disappear')
+
+        dateContainer.classList.add('remove-soft-long')
         dateContainer.classList.remove('spawn-soft-slide-down-long')
 
-        checkoutContainer.classList.remove('my-hidden')
-        checkoutContainer.classList.add('appear')
+        checkoutContainer.classList.remove('d-none')
+        checkoutContainer.classList.remove('remove-soft-long')
+        checkoutContainer.classList.add('spawn-soft-slide-down-long')
+    }
+
+    function ReshowProductSelecting(){
+        proceedToPay = false
+
+        productSelectingContainer.classList.remove('remove-soft-long')
+        productSelectingContainer.classList.add('spawn-soft-slide-down-long')
+
+        dateContainer.classList.remove('remove-soft-long')
+        dateContainer.classList.add('spawn-soft-slide-down-long')
+
+        checkoutContainer.classList.remove('spawn-soft-slide-down-long')
+        checkoutContainer.classList.add('remove-soft-long')
     }
 
 </script>
