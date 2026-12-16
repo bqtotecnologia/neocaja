@@ -315,24 +315,36 @@
 
     function DisplayPaymentMethods(paymentType){
         if(paymentMethodSelected !== paymentType && paymentMethodSelected !== '')
-            HideAllPaymentMethods()
+            HideAllBankButtons()
 
         paymentMethodSelected = paymentType
+        /*
         const targetContainer = document.getElementById(paymentType + '_banks')
         
         if(targetContainer !== null){
             targetContainer.classList.remove('d-none')
+            targetContainer.classList.remove('remove-soft-long')
             targetContainer.classList.add('spawn-soft-slide-down-long')
         }
+        */
+        ShowBankButtons(paymentType)
     }
 
-    function HideAllPaymentMethods(){
+    function HideAllBankButtons(){
         const buttons = document.getElementsByClassName('bank_selecting_button')
         Array.from(buttons).forEach((btn) => {
-            btn.classList.remove('spawn-soft-slide-down-long')
             btn.classList.add('remove-soft-long')
-        })
-        
+            btn.classList.remove('spawn-soft-slide-down-long')
+        })        
+    }
+
+    function ShowBankButtons(paymentType){
+        const buttons = document.getElementsByClassName(paymentType + '_bank')
+        Array.from(buttons).forEach((btn) => {
+            btn.classList.remove('remove-soft-long')
+            btn.classList.remove('d-none')
+            btn.classList.add('spawn-soft-slide-down-long')
+        })   
     }
 
     function ShowMobilePaymentData(mobilePaymentId){
@@ -343,6 +355,7 @@
         const rows = document.getElementsByClassName('mobile-payment-' + mobilePaymentId)
         Array.from(rows).forEach((row) => {
             row.classList.remove('d-none')
+            row.classList.remove('remove-soft-long')
             row.classList.add('spawn-soft-slide-down-long')
         })
 

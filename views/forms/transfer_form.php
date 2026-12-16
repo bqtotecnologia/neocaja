@@ -27,26 +27,35 @@ if($error !== ''){
     exit;
 }
 
-$rif_letters = ['V', 'J', 'E', 'P', 'G'];
-$display_rif_letters = [];
-foreach($rif_letters as $letter){
-    array_push($display_rif_letters,
+
+include_once '../../utils/phones_and_letters.php';
+include_once '../../models/bank_model.php';
+$bank_model = new BankModel();
+$banks = $bank_model->GetIUJOBanks();
+
+$display_phone_prefix = [];
+foreach($phone_prefix as $prefix){
+    array_push($display_phone_prefix,
+    [
+        'display' => $prefix,
+        'value' => $prefix
+    ]);
+}
+
+$display_document_letter = [];
+foreach($document_letters as $letter){
+    array_push($display_document_letter,
     [
         'display' => $letter,
         'value' => $letter
     ]);
 }
 
-include_once '../../models/bank_model.php';
-$bank_model = new BankModel();
-$banks = $bank_model->GetActivebanks();
-
-
 $display_banks = [];
 foreach($banks as $bank){
     array_push($display_banks,
     [
-        'display' => $bank['name'],
+        'display' => $bank['name'] . ' (' . $bank['account_number'] . ')',
         'value' => $bank['id']
     ]);
 }
@@ -58,7 +67,7 @@ include_once '../../fields_config/transfers.php';
 $formBuilder = new FormBuilder(
     '../../controllers/handle_transfer.php',    
     'POST',
-    ($edit ? 'Editar' : 'Registrar nueva') . ' cuenta bancaria para transferencias',
+    ($edit ? 'Editar' : 'Registrar nueva') . ' cuenta bancaria para recibir transferencias',
     ($edit ? 'Editar' : 'Registrar'),
     '',
     $transferFields

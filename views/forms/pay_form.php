@@ -56,8 +56,9 @@ foreach($reversed_periods as $period){
 
 
 $global_vars = $global_vars_model->GetGlobalVars(true);
-$transfers = $transfers_model->GetActiveTransfers();
 $banks = $bank_model->GetAllbanks();
+
+$transfers = $transfers_model->GetActiveTransfers();
 $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
 ?>
@@ -234,16 +235,36 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                                 Pago móvil
                             </button>
                         </div>
+
+                        <div class="col">
+                            <button class="h2 remote-payment-method-button" onclick="DisplayPaymentMethods('transfer')">
+                                Transferencia
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center py-3 d-none" id="mobile_payment_banks">
+                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center bank_selecting_container" id="mobile_payment_banks">
                         <?php foreach($mobile_payments as $mobile_payment) { ?>
                             <div class="col">
                                 <img 
                                     onclick="ShowMobilePaymentData('<?= $mobile_payment['id'] ?>')"
-                                    class="m-0 p-0 cursor-pointer bank_selecting_button"
+                                    class="m-0 p-0 d-none cursor-pointer bank_selecting_button mobile_payment_bank"
                                     src="<?= $base_url ?>/images/banks/<?= $mobile_payment['image'] ?>" 
                                     alt="<?= $mobile_payment['bank'] ?>"                                    
+                                    width="250" 
+                                >
+                            </div>
+                        <?php } ?>
+                    </div>
+
+                    <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center bank_selecting_container" id="transfer_banks">
+                        <?php foreach($transfers as $transfer) { ?>
+                            <div class="col">
+                                <img 
+                                    onclick="ShowTransferData('<?= $transfer['id'] ?>')"
+                                    class="m-0 p-0 d-none cursor-pointer bank_selecting_button transfer_bank"
+                                    src="<?= $base_url ?>/images/banks/<?= $transfer['image'] ?>" 
+                                    alt="<?= $transfer['bank'] ?>"                                    
                                     width="250" 
                                 >
                             </div>
@@ -264,6 +285,20 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                                 <tr class="d-none mobile-payment-info mobile-payment-<?= $mobile_payment['id'] ?>">
                                     <td class="align-middle fw-bold bg-theme text-white">Banco</td>
                                     <td class="border border-black"><?= $mobile_payment['bank'] ?></td>
+                                </tr>
+                            <?php } ?>
+                            <?php foreach($transfers as $transfer) { ?>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $transfer['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Documento</td>
+                                    <td class="border border-black"><?= $transfer['document_letter'] . '-' . $transfer['document_number'] ?></td>
+                                </tr>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $transfer['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Teléfono</td>
+                                    <td class="border border-black"><?= $transfer['phone_prefix'] . '-' . $transfer['phone'] ?></td>
+                                </tr>
+                                <tr class="d-none mobile-payment-info mobile-payment-<?= $transfer['id'] ?>">
+                                    <td class="align-middle fw-bold bg-theme text-white">Banco</td>
+                                    <td class="border border-black"><?= $transfer['bank'] ?></td>
                                 </tr>
                             <?php } ?>
                         </table>

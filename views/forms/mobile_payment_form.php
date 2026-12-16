@@ -32,6 +32,9 @@ if($error !== ''){
 }
 
 include_once '../../utils/phones_and_letters.php';
+include_once '../../models/bank_model.php';
+$bank_model = new BankModel();
+$banks = $bank_model->GetIUJOBanks();
 
 $display_phone_prefix = [];
 foreach($phone_prefix as $prefix){
@@ -50,10 +53,6 @@ foreach($document_letters as $letter){
         'value' => $letter
     ]);
 }
-
-include_once '../../models/bank_model.php';
-$bank_model = new BankModel();
-$banks = $bank_model->GetIUJOBanks();
 
 $display_banks = [];
 foreach($banks as $bank){
