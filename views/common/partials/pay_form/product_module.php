@@ -57,9 +57,6 @@
 
         const targetProduct = productList[productSelect.value]
 
-        if(selectedProducts.length === 0)
-            DisplayProceedButton()
-
         if(targetProduct.real_name === 'Mensualidad'){
             HandleMonthlyProductLogic(targetProduct)
         }
@@ -68,6 +65,9 @@
         CalculateCartTotal()
         CleanProductDetails()
         RebuildProductOptions()
+
+        if(selectedProducts.length >= 0)
+            DisplayProceedButton()
     }
 
     function HandleMonthlyProductLogic(monthly){

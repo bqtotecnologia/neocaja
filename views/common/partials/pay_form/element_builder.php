@@ -183,7 +183,7 @@
         return input
     }
 
-    function DisplayLoadedImage(){
+    function DisplayLoadedImage(captureInput, captureDisplayer){
         captureDisplayer.classList.add('d-none')
         captureDisplayer.src = ''
 
@@ -214,16 +214,6 @@
 
     function HideMethodSelection(){
         methodSelectContainer.classList.add('d-none')
-    }
-
-    function ShowPaymentData(){
-        methodHeader.classList.remove('d-none')
-        methodDataContainer.classList.remove('d-none')
-    }
-
-    function HidePaymentData(){
-        methodHeader.classList.add('d-none')
-        methodDataContainer.classList.add('d-none')
     }
 
     function ShowInputs(){

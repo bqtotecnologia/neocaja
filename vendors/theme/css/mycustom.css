@@ -224,6 +224,10 @@ td, th {
     animation: remove-soft 0.8s forwards;
 }
 
+.remove-soft-slide-down{
+    animation: remove-soft-slide-down 0.8s forwards;
+}
+
 .im-here{
     animation: im-here 0.3s forwards;
 }
@@ -455,13 +459,14 @@ td, th {
     100% { transform:scaleY(0); display:none; }
 }
 
+@keyframes remove-soft-slide-down{
+    0% { transform:scaleY(1); display:none; }    
+    1% { transform:scaleY(1); display:inherit; }
+    100% { transform:scaleY(0); }
+}
+
 @keyframes remove-soft{
-    0% { 
-        transform:scale(1);
-
-    }
-    80% {  }
-
+    0% { transform:scale(1); }
     100% { 
         transform:scale(0); 
         position:absolute; 

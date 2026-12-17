@@ -16,7 +16,10 @@
     const usdRateContainer = document.getElementById('usd-rate-container')
     const productSelectingContainer = document.getElementById('product-selecting-container')
     const proceedButtonContainer = document.getElementById('proceed-button-container')
+    const payDataContainer = document.getElementById('pay-data-container')
     const mobilePaymentPayDataContainer = document.getElementById('mobile-payment-pay-data-container')
+    const transferPayDataContainer = document.getElementById('transfer-pay-data-container')
+    const registerPaymentContainer = document.getElementById('register-payment-container')
 
     const totalUSDLabel = document.getElementById('total-usd')
     const totalVESLabel = document.getElementById('total-bs')
@@ -29,13 +32,10 @@
 
     const dateInput = document.getElementById('pay-date')
     const partialPaymentInput = document.getElementById('partial-payment')
-    const bankSelect = document.getElementById('pay-bank')
-    const documentLetterInput = document.getElementById('document-letter')
-    const documentNumberInput = document.getElementById('document-number')
-    const priceInput = document.getElementById('price')
-    const refInput = document.getElementById('ref')
-    const captureInput = document.getElementById('capture')
-    const captureDisplayer = document.getElementById('capture-displayer')
+    const mobilePaymentCaptureInput = document.getElementById('mobile-payment-capture')
+    const mobilePaymentCaptureDisplayer = document.getElementById('mobile-payment-capture-displayer')
+    const transferCaptureInput = document.getElementById('transfer-capture')
+    const transferCaptureDisplayer = document.getElementById('transfer-capture-displayer')
     const productSelect = document.getElementById('product-select')
     const addProductBtn = document.getElementById('add-product-btn')
 
@@ -78,8 +78,10 @@
     let finalPrice = 0
     let paymentMethodSelected = ''
     let mobilePaymentSelected = ''
+    let transferSelected = ''
 
-    captureInput.addEventListener('change', function(e) { DisplayLoadedImage() })
+    mobilePaymentCaptureInput.addEventListener('change', function(e) { DisplayLoadedImage(mobilePaymentCaptureInput, mobilePaymentCaptureDisplayer) })
+    transferCaptureInput.addEventListener('change', function(e) { DisplayLoadedImage(transferCaptureInput, transferCaptureDisplayer) })
 
     $('#product-select').on('select2:select', async function (e) {
         ProductSelecting(e)

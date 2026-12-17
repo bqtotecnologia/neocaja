@@ -257,14 +257,15 @@
         return response
     }
 
-    async function ConfirmRegisterPayment(){
-        var bank = bankSelect.options[bankSelect.selectedIndex].text
+    async function ConfirmRegisterPayment(data){
+        var bank = data.bank.options[data.bank.selectedIndex].text
         var message = "¿Los datos ingresados son correctos? <br>"
         message += "Fecha: <strong>" + fixedRateDate + "</strong> <br>"
         message += "Banco: <strong>" + bank + "</strong> <br>"
-        message += "Cédula: <strong>" + documentNumberInput.value + "</strong> <br>"
-        message += "Número de referencia: <strong>" + refInput.value + "</strong> <br>"
-        message += "Monto: <strong>" + priceInput.value + "</strong> <br>"
+        message += "Cédula: <strong>" + data.document_letter.value + '-' + data.document_number.value + "</strong> <br>"
+        message += "Número de referencia: <strong>" + data.ref.value + "</strong> <br>"
+        message += "Monto: <strong>" + GetPrettyCiphers(data.price.value) + "</strong> <br>"
+        
         var response = await Swal.fire({
             title: "Confirmación",
             html: message,
@@ -313,27 +314,22 @@
         totalToPay.innerHTML = vesTotal
     }
 
-    function DisplayPaymentMethods(paymentType){
+    // Cuando se hace click en un botón de "Pago móvil" o "Transferencia"
+    function DisplayPaymentMethods(paymentType){     
+        HidePayInfoTables()
+        HideConfirmPaymentButton()
+
         if(paymentMethodSelected !== paymentType && paymentMethodSelected !== '')
             HideAllBankButtons()
 
         paymentMethodSelected = paymentType
-        /*
-        const targetContainer = document.getElementById(paymentType + '_banks')
-        
-        if(targetContainer !== null){
-            targetContainer.classList.remove('d-none')
-            targetContainer.classList.remove('remove-soft-long')
-            targetContainer.classList.add('spawn-soft-slide-down-long')
-        }
-        */
         ShowBankButtons(paymentType)
     }
 
     function HideAllBankButtons(){
         const buttons = document.getElementsByClassName('bank_selecting_button')
         Array.from(buttons).forEach((btn) => {
-            btn.classList.add('remove-soft-long')
+            btn.classList.add('d-none')
             btn.classList.remove('spawn-soft-slide-down-long')
         })        
     }
@@ -341,104 +337,122 @@
     function ShowBankButtons(paymentType){
         const buttons = document.getElementsByClassName(paymentType + '_bank')
         Array.from(buttons).forEach((btn) => {
-            btn.classList.remove('remove-soft-long')
             btn.classList.remove('d-none')
             btn.classList.add('spawn-soft-slide-down-long')
         })   
     }
 
-    function ShowMobilePaymentData(mobilePaymentId){
+    function MobilePaymentSelecting(mobilePaymentId){
         if(mobilePaymentSelected !== mobilePaymentId && mobilePaymentSelected !== '')
-            HideMobilePaymentData()
+            HidePayInfoTables()
 
         mobilePaymentSelected = mobilePaymentId
-        const rows = document.getElementsByClassName('mobile-payment-' + mobilePaymentId)
-        Array.from(rows).forEach((row) => {
-            row.classList.remove('d-none')
-            row.classList.remove('remove-soft-long')
-            row.classList.add('spawn-soft-slide-down-long')
-        })
+        const targetTable = document.getElementById('mobile-payment-table-' + mobilePaymentId)
+        DisplayPayInfoTable(targetTable)
+        DisplayConfirmPaymentButton()
 
         mobilePaymentPayDataContainer.classList.remove('d-none')
+        mobilePaymentPayDataContainer.classList.remove('remove-soft-long')
         mobilePaymentPayDataContainer.classList.add('spawn-soft-slide-down-long')
     }
 
-    function HideMobilePaymentData(){
-        const rows = document.getElementsByClassName('mobile-payment-info')
-        Array.from(rows).forEach((row) => {
-            row.classList.remove('spawn-soft-slide-down-long')
-            row.classList.add('remove-soft-long')
+    function TransferSelecting(transferId){
+        if(transferSelected !== transferId && transferSelected !== '')
+            HidePayInfoTables()
+
+        transferSelected = transferId
+        const targetTable = document.getElementById('transfer-table-' + transferId)        
+        DisplayPayInfoTable(targetTable)
+        DisplayConfirmPaymentButton()
+
+        transferPayDataContainer.classList.remove('d-none')
+        transferPayDataContainer.classList.remove('remove-soft-long')
+        transferPayDataContainer.classList.add('spawn-soft-slide-down-long')
+    }
+
+    function DisplayPayInfoTable(targetTable){
+        targetTable.classList.remove('d-none')
+        targetTable.classList.remove('remove-soft-long')
+        targetTable.classList.add('spawn-soft-slide-down-long')
+    }
+
+    function DisplayConfirmPaymentButton(){        
+        registerPaymentContainer.classList.remove('d-none')
+        registerPaymentContainer.classList.remove('remove-soft-long')
+        registerPaymentContainer.classList.add('spawn-soft-slide-down-long')
+    }
+
+    function HideConfirmPaymentButton(){        
+        registerPaymentContainer.classList.add('remove-soft-long')
+        registerPaymentContainer.classList.remove('spawn-soft-slide-down-long')
+    }
+
+    function HidePayInfoTables(){
+        const tables = document.getElementsByClassName('pay-info-table')
+        const containers = document.getElementsByClassName('pay-collect-container')
+
+        Array.from(tables).forEach((table) => {
+            table.classList.remove('spawn-soft-slide-down-long')
+            table.classList.add('remove-soft-long')
+        })
+
+        Array.from(containers).forEach((container) => {
+            container.classList.remove('spawn-soft-slide-down-long')
+            container.classList.add('remove-soft-long')
         })
     }
     
-    
-    function SelectPaymentMethodType(paymentType){
-        ResetPaymentMethodDisplay()
-
-        if(paymentType === '' || !['mobile_payment', 'transfer'].includes(paymentType) )
-            return
-
-        FillPaymentMethodSelection(paymentType)
-        ShowMethodSelection()
-    }
-
-    function FillPaymentMethodSelection(paymentType){
-        var targetMethods = paymentMethods[paymentType]
-        FillSelectWithThisPaymentMethods(targetMethods)
-        ShowPaymentData()                
-    }
-
-    function SelectPaymentMethod(paymentId, methodType){
-        HideInputs()
-        HidePaymentData()
-
-        if(paymentId !== ''){
-            DisplayPaymentMethodData(paymentId, methodType)        
-            ShowInputs()
-            ShowPaymentData()
-        }
-    }
-
-    function ResetPaymentMethodDisplay(){
-        methodSelect.innerHTML = ''
-        methodDataTable.innerHTML = ''
-        methodHeader.innerHTML = ''
-        methodSelect.value = ''
-        priceInput.value = '0,00'
-        refInput.value = ''
-        documentNumberInput.value = ''
-
-        HidePaymentData()
-        HideInputs()
-        HideMethodSelection()        
-    }
-
     async function RegisterPayment(){
         if(selectedProducts.length < 1)
             return
 
         var error = ''
-
-        if([bankSelect.value, documentLetterInput.value, documentNumberInput.value, refInput.value, priceInput.value, captureInput.value].includes(''))
-            error = 'Se requieren de todos los datos para registrar el pago. (Banco, cédula del emisor, número de referencia, monto y comprobante de pago)'
+        var data = {}
 
         if(!availablePaymentMethods.includes(paymentMethodSelected))
             error = 'Tipo de método de pago inválido'
 
         if(error === ''){
-            if(refInput.value.length < 6)
+            if(paymentMethodSelected === 'mobile_payment'){
+                data = {
+                    'bank': document.getElementById('mobile-payment-bank'),
+                    'ref': document.getElementById('mobile-payment-ref'),
+                    'document_letter': document.getElementById('mobile-payment-document-letter'),
+                    'document_number': document.getElementById('mobile-payment-document-number'),
+                    'price': document.getElementById('mobile-payment-price'),
+                    'capture': document.getElementById('mobile-payment-capture'),
+                }
+            }
+            else if(paymentMethodSelected === 'transfer'){
+                data = {
+                    'bank': document.getElementById('transfer-bank'),
+                    'ref': document.getElementById('transfer-ref'),
+                    'document_letter': document.getElementById('transfer-document-letter'),
+                    'document_number': document.getElementById('transfer-document-number'),
+                    'price': document.getElementById('transfer-price'),
+                    'capture': document.getElementById('transfer-capture'),
+                }
+            }
+        }
+
+        if([data.bank.value, data.ref.value, data.document_letter.value, data.document_number.value, data.capture.value].includes(''))
+            error = 'Se requieren de todos los datos para registrar el pago. (Banco, cédula del emisor, número de referencia, monto y comprobante de pago)'
+
+
+        if(error === ''){
+            if(data.ref.value.length < 6)
                 error = 'Debe escribir la referencia completa'
         }
 
         if(error === ''){
-            var price = priceInput.value.replaceAll('.', '').replaceAll(',', '.')
+            var price = data.price.value.replaceAll('.', '').replaceAll(',', '.')
             
             if(price !== finalPrice)
                 error = 'El monto no coindice con el total a pagar'
         }
 
         if(error === ''){
-            const fileSize = captureInput.files[0].size            
+            const fileSize = data.capture.files[0].size            
             if(fileSize >= maxCaptureSize){
                 error = 'La imagen seleccionada supera el límite de tamaño (1Mb)'
             }
@@ -454,21 +468,15 @@
         }
         else{
             var confirm = null
-            confirm = await ConfirmRegisterPayment()
+            confirm = await ConfirmRegisterPayment(data)
             if(confirm){
-                var reader = new FileReader();
-                var file = captureInput.files[0];
-                var base64Image = ''
-                reader.readAsDataURL(file);
-                reader.onloadend = () => {
-                    base64Image = reader.result
-                };
+                var base64Image = GetImageAsBase64(data.capture)
 
                 var payData = {
-                    'bank': bankSelect.value,
-                    'ref': refInput.value,
-                    'document_letter': documentLetterInput.value,
-                    'document_number': documentNumberInput.value,
+                    'bank': data.bank.value,
+                    'ref': data.ref.value,
+                    'document_letter': data.document_letter.value,
+                    'document_number': data.document_number.value,
                     'price': price,
                     'image': base64Image
                 }
