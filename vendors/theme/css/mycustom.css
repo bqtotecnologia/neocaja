@@ -1,0 +1,490 @@
+.bg-theme{
+    background-color: #2A3F54;
+}
+
+.bg-gray{
+    background-color: #cfcfcf;
+}
+
+td, th {
+    border: 1px black solid;
+}
+
+.no-hover:hover{
+    text-decoration: none !important;
+}
+
+.text-decoration-underline{
+    text-decoration: underline;
+}
+
+.text-black {
+    color: #2D2D2D !important;
+}
+
+.text-white {
+    color:#fff !important;
+}
+
+.border-black{
+    border: black 1px solid !important;
+}
+
+.fw-bold{
+    font-weight: bold !important;
+}
+
+.shadowed{
+    box-shadow: rgba(0, 0, 0, 0.3) 0px 0px 10px 1px;
+}
+
+.dataTables_wrapper{
+    width:100%;
+    padding: 2% 5%;
+}
+
+.dataTables_filter{
+    margin-bottom:5px;
+    border: none !important;
+}
+
+.dataTables_paginate{
+    display:flex;
+    margin-top:20px;
+    justify-content: space-between;
+}
+
+.dataTables_info{
+    text-align: center;
+}
+
+.dataTables_paginate span{
+    display: flex;
+    align-items: center;
+}
+
+.next, .previous, .dt-button{
+    padding:8px;
+    background-color: #293f61;
+    color:white;
+    border-radius: 5%;
+    border:gray 1px solid;
+    text-align: center;
+    margin: 10px 5px;
+}
+
+.dataTables_filter{
+    border-bottom:1px black solid;
+}
+
+.dataTables_filter input{
+    margin:0 10px;
+}
+
+.select2-selection__arrow{
+    right:15px !important;
+}
+
+.select2-selection__rendered{
+    color: black !important;
+    font-size: 1rem !important;
+}
+
+.select2-results__option{
+    color: rgb(49, 49, 49) !important;
+    font-size: 1rem !important;
+}
+
+.highcharts-credits{
+    display:none;
+}
+
+.print-hidden {
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.button-none{
+    background:none;
+    border:none;
+    margin:0;
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    padding:0;
+    font-weight: 100;
+}
+
+.cursor-pointer{
+    cursor:pointer;
+}
+
+.product-card{
+    background-color: #c8d8fa;
+    transition:0.3s;
+}
+
+.product-card:hover{
+    background-color: #e6f0ff;
+}
+
+.product-selected{
+    background-color: #8ae66e;
+}
+
+.product-selected:hover{
+    background-color: #b8fca4;
+}
+
+.cart-product{
+    padding:50px !important;
+}
+
+.my-hidden{
+    transform: scale(0);
+    height:0;
+}
+
+.animated{
+    transition:1.5s;
+}
+
+.appear-slide-to-right{
+    animation: appear-slide-to-right 2.0s forwards; 
+}
+
+.appear-slide-to-left{
+    animation: appear-slide-to-left 2.0s forwards; 
+}
+
+.disappear-slide-to-right{
+    animation: disappear-slide-to-right 2.0s forwards; 
+}
+
+.disappear-slide-to-left{
+    animation: disappear-slide-to-left 2.0s forwards; 
+}
+
+.spawn-soft{
+    animation: spawn-soft 0.3s;
+}
+
+.spawn-soft-slide-down{
+    z-index:0;
+    -webkit-transform-origin-y: top;
+    animation: spawn-soft-slide-down 0.3s forwards;
+}
+
+.spawn-soft-slide-down-long{
+    z-index:0;
+    -webkit-transform-origin-y: top;
+    animation: spawn-soft-slide-down 0.5s forwards;
+}
+
+.spawn-soft-slide-down-long-for-tables{
+    z-index:0;
+    -webkit-transform-origin-y: top;
+    animation:spawn-soft-slide-down-for-tables 0.5s forwards;
+}
+
+.spawn-soft-slide-down-hide{
+    z-index:0;
+    -webkit-transform-origin-y: top;
+    animation: spawn-soft-slide-down-hide 0.3s forwards;
+}
+
+.remote-payment-method-button{
+    transition: 0.25s;
+    border-radius: 5px;    
+    background: #2A3F54;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.remote-payment-method-button:hover{    
+    background: #1c2a38;
+    letter-spacing: 1px;
+}
+
+.bank_selecting_button{
+    border: 2px black solid;
+    transition: 0.3s;
+}
+
+.bank_selecting_button:hover{
+    transform:scale(1.03);
+}
+
+.remove-soft{
+    animation: remove-soft 0.3s forwards;
+}
+
+.remove-soft-long{
+    animation: remove-soft 0.8s forwards;
+}
+
+.remove-soft-slide-down{
+    animation: remove-soft-slide-down 0.8s forwards;
+}
+
+.im-here{
+    animation: im-here 0.3s forwards;
+}
+
+
+.copied{
+    animation: copied 1.0s forwards;
+}
+
+.revisar{
+    color: #5c5c5c !important;
+}
+
+.Conciliado{
+    color: #1386d3 !important;
+}
+
+.Facturado{
+    color:#50d33e !important;
+}
+
+.Rechazado{
+    color:#ff0000 !important;
+}
+
+.payment-capture{
+    max-height: 600px;
+}
+
+.bg-notification{
+    background-color: rgb(168, 241, 168) !important;
+}
+
+.border-success{
+    /* border: 3px rgb(67, 255, 67) solid !important; */
+    background-color: rgb(184, 255, 184) !important;
+}
+
+/* Start Datatable styles */
+.dataTables_wrapper{
+    width:100%;
+    padding: 2% 5%;
+}
+
+.dataTables_filter{
+    margin-bottom:5px;
+    border: none !important;
+}
+
+.dataTables_paginate{
+    display:flex;
+    margin-top:20px;
+    justify-content: space-between;
+}
+
+.dataTables_info{
+    text-align: center;
+}
+
+.dataTables_paginate span{
+    display: flex;
+    align-items: center;
+}
+
+.next, .previous, .dt-button{
+    padding:8px;
+    background-color: #293f61;
+    color:white;
+    border-radius: 5%;
+    border:gray 1px solid;
+    text-align: center;
+    margin: 10px 5px;
+}
+
+.dataTables_paginate a{
+    background-color: #293f61 !important;
+}
+
+.dataTables_filter{
+    border-bottom:1px black solid;
+}
+
+.dataTables_filter input{
+    margin:0 10px;
+}
+
+.paginate_button{
+    color:white !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button{
+    color:white !important;
+}
+
+.dataTables_wrapper 
+.dataTables_paginate 
+.paginate_button.disabled, 
+.dataTables_wrapper 
+.dataTables_paginate 
+.paginate_button.disabled:hover, 
+.dataTables_wrapper 
+.dataTables_paginate 
+.paginate_button.disabled:active {
+    color:white !important;
+}
+
+.dataTables_wrapper 
+.dataTables_paginate 
+.paginate_button.current, 
+.dataTables_wrapper 
+.dataTables_paginate 
+.paginate_button.current:hover {
+    color:white !important;
+}
+
+.paginate_button.current{
+    background-color:#4c73ad !important;
+}
+
+/* End Datatable styles */
+
+/* Animations */
+
+@keyframes disappear-slide-to-left {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }  
+
+  99%{
+    opacity: 0;
+    transform: translateX(-100vw);
+  }
+
+  100%{
+    opacity: 0;
+    transform: translateX(-100vw);
+  }
+}
+
+@keyframes disappear-slide-to-right {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }  
+
+  99%{
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+
+  100%{
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes appear-slide-to-left {
+  0% {
+    opacity:0;
+    transform: translateX(100vw);
+  }  
+
+  50%{
+    opacity:0;
+    transform: translateX(100vw);    
+  }
+
+  100%{
+    opacity:1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes appear-slide-to-right {
+  0% {
+    opacity:0;
+    transform: translateX(-100vw);
+  }  
+
+  50%{
+    opacity:0;
+    transform: translateX(-100vw);
+  }
+
+  100%{
+    opacity:1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes copied {
+    100%{
+        transform:scale(1);
+        color:inherit;
+    }
+
+    0%{
+        transform:scale(0.8);
+        color:green;
+    }
+
+    100%{
+        transform:scale(1);
+        color:inherit;
+    }
+}
+
+@keyframes spawn-soft{
+    0% { transform:scale(0); }
+    90% { transform:scale(1.07); }
+    100% { transform:scale(1); }
+}
+
+@keyframes spawn-soft-slide-down{
+    0% { transform:scaleY(0); display:none; }    
+    1% { transform:scaleY(0); display:inherit; }
+    100% { transform:scaleY(1); }
+}
+
+@keyframes spawn-soft-slide-down-for-tables{
+    0% { transform:scaleY(0); display:table-row; }        
+    100% { transform:scaleY(1); }
+}
+
+@keyframes spawn-soft-slide-down-hide{
+    0% { transform:scaleY(1); display:inherit;}   
+    99% { transform:scaleY(0.001); }
+    100% { transform:scaleY(0); display:none; }
+}
+
+@keyframes remove-soft-slide-down{
+    0% { transform:scaleY(1); display:none; }    
+    1% { transform:scaleY(1); display:inherit; }
+    100% { transform:scaleY(0); }
+}
+
+@keyframes remove-soft{
+    0% { transform:scale(1); }
+    100% { 
+        transform:scale(0); 
+        position:absolute; 
+        justify-items: center;
+        width:100%;
+        opacity:0;
+        z-index: -1;
+    }
+}
+
+@keyframes im-here{
+    0% { transform: rotate(0deg) }
+    14% { transform: rotate(2deg) }
+    28% { transform: rotate(0deg) }
+    42% { transform: rotate(-2deg) }
+    56% { transform: rotate(0deg) }
+    70% { transform: rotate(2deg) }
+    84% { transform: rotate(0deg) }
+    96% { transform: rotate(-2deg) }
+    100% { transform: rotate(0deg) }
+}
