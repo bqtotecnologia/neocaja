@@ -479,7 +479,7 @@ CREATE TABLE `api_config` (
 
 LOCK TABLES `api_config` WRITE;
 /*!40000 ALTER TABLE `api_config` DISABLE KEYS */;
-INSERT INTO `api_config` VALUES ('hQs9VY4lmNZsaWdWN0tjkw==','$aso@cob!1.10007','vcbu@syscob1.117');
+INSERT INTO `api_config` VALUES ('hash terceros','encryption key','encryption vector');
 /*!40000 ALTER TABLE `api_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1850,100 +1850,6 @@ LOCK TABLES `mobile_payments` WRITE;
 INSERT INTO `mobile_payments` VALUES (9,43,'0416','3567008','V','28019228',1,1,1,1,1,'2026-12-14 14:05:39');
 /*!40000 ALTER TABLE `mobile_payments` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_mobile_payments_AFTER_INSERT` AFTER INSERT ON `mobile_payments` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-        CONCAT(
-            'Una persona ha agregado manualmente un pago móvil',
-            ' con los siguientes datos: ',
-            ' id:', COALESCE(NEW.id, 'NULL'), ',',
-            ' phone:', COALESCE(NEW.phone, 'NULL'), ',',
-            ' bank:', COALESCE(NEW.bank, 'NULL'), ',',
-            ' document_letter:', COALESCE(NEW.document_letter, 'NULL'), ',',
-            ' document_number:', COALESCE(NEW.document_number, 'NULL'), ',',
-            ' active:', COALESCE(NEW.active, 'NULL'), ',',
-            ' created_at:', COALESCE(NEW.created_at, 'NULL')
-        )
-    );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_mobile_payments_AFTER_UPDATE` AFTER UPDATE ON `mobile_payments` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-            CONCAT(
-                'Una persona ha modificado manualmente un pago móvil de id ', 
-                COALESCE(OLD.id, 'NULL'),
-                ' con los siguientes datos: ',
-                ' id:', COALESCE(OLD.id, 'NULL'), ' => ', COALESCE(NEW.id, 'NULL'), ',',
-                ' phone:', COALESCE(OLD.phone, 'NULL'), ' => ', COALESCE(NEW.phone, 'NULL'), ',',
-                ' bank:', COALESCE(OLD.bank, 'NULL'), ' => ', COALESCE(NEW.bank, 'NULL'), ',',
-                ' document_letter:', COALESCE(OLD.document_letter, 'NULL'), ' => ', COALESCE(NEW.document_letter, 'NULL'), ',',
-                ' document_number:', COALESCE(OLD.document_number, 'NULL'), ' => ', COALESCE(NEW.document_number, 'NULL'), ',',
-                ' active:', COALESCE(OLD.active, 'NULL'), ' => ', COALESCE(NEW.active, 'NULL'), ',',
-                ' created_at:', COALESCE(OLD.created_at, 'NULL'), ' => ', COALESCE(NEW.created_at, 'NULL')
-            )
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_mobile_payments_AFTER_DELETE` AFTER DELETE ON `mobile_payments` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-            CONCAT(
-                'Una persona ha borrado manualmente un pago móvil',
-                ' con los siguientes datos: ',
-                ' id:', COALESCE(OLD.id, 'NULL'), ',',
-                ' phone:', COALESCE(OLD.phone, 'NULL'), ',',
-                ' bank:', COALESCE(OLD.bank, 'NULL'), ',',
-                ' document_letter:', COALESCE(OLD.document_letter, 'NULL'), ',',
-                ' document_number:', COALESCE(OLD.document_number, 'NULL'), ',',
-                ' active:', COALESCE(OLD.active, 'NULL'), ',',
-                ' created_at:', COALESCE(OLD.created_at, 'NULL')
-            )
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `notifications`
@@ -2972,100 +2878,6 @@ LOCK TABLES `transfers` WRITE;
 INSERT INTO `transfers` VALUES (3,43,'V','28019228','0416','3567008',1,'2026-12-16 14:34:42',1,1,1,1);
 /*!40000 ALTER TABLE `transfers` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_transfers_AFTER_INSERT` AFTER INSERT ON `transfers` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-            CONCAT(
-                'Una persona ha agregado manualmente una cuenta de transferencias',
-                ' con los siguientes datos: ',
-                ' id:', COALESCE(NEW.id, 'NULL'), ',',
-                ' account_number:', COALESCE(NEW.account_number, 'NULL'), ',',
-                ' document_letter:', COALESCE(NEW.document_letter, 'NULL'), ',',
-                ' document_number:', COALESCE(NEW.document_number, 'NULL'), ',',
-                ' bank:', COALESCE(NEW.bank, 'NULL'), ',',
-                ' active:', COALESCE(NEW.active, 'NULL'), ',',
-                ' created_at:', COALESCE(NEW.created_at, 'NULL')
-            )
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_transfers_AFTER_UPDATE` AFTER UPDATE ON `transfers` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-            CONCAT(
-                'Una persona ha modificado manualmente una cuenta de transferencias de id ', 
-                COALESCE(OLD.id, 'NULL'),
-                ' con los siguientes datos: ',
-                ' id:', COALESCE(OLD.id, 'NULL'), ' => ', COALESCE(NEW.id, 'NULL'), ',',
-                ' account_number:', COALESCE(OLD.account_number, 'NULL'), ' => ', COALESCE(NEW.account_number, 'NULL'), ',',
-                ' document_letter:', COALESCE(OLD.document_letter, 'NULL'), ' => ', COALESCE(NEW.document_letter, 'NULL'), ',',
-                ' document_number:', COALESCE(OLD.document_number, 'NULL'), ' => ', COALESCE(NEW.document_number, 'NULL'), ',',
-                ' bank:', COALESCE(OLD.bank, 'NULL'), ' => ', COALESCE(NEW.bank, 'NULL'), ',',
-                ' active:', COALESCE(OLD.active, 'NULL'), ' => ', COALESCE(NEW.active, 'NULL'), ',',
-                ' created_at:', COALESCE(OLD.created_at, 'NULL'), ' => ', COALESCE(NEW.created_at, 'NULL')
-            )
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `MANUAL_transfers_AFTER_DELETE` AFTER DELETE ON `transfers` FOR EACH ROW BEGIN
-    IF @app_audit IS NULL THEN
-        INSERT INTO binnacle (action) VALUES (
-            CONCAT(
-                'Una persona ha borrado manualmente una cuenta de transferencias',
-                ' con los siguientes datos: ',
-                ' id:', COALESCE(OLD.id, 'NULL'), ',',
-                ' account_number:', COALESCE(OLD.account_number, 'NULL'), ',',
-                ' document_letter:', COALESCE(OLD.document_letter, 'NULL'), ',',
-                ' document_number:', COALESCE(OLD.document_number, 'NULL'), ',',
-                ' bank:', COALESCE(OLD.bank, 'NULL'), ',',
-                ' active:', COALESCE(OLD.active, 'NULL'), ',',
-                ' created_at:', COALESCE(OLD.created_at, 'NULL')
-            )
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `unknown_incomes`
@@ -3307,4 +3119,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-17 11:16:07
+-- Dump completed on 2026-12-17 11:42:07
