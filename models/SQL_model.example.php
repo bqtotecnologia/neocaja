@@ -37,6 +37,7 @@ class SQLModel{
         $pdo = new PDO($my_string, $this->db_username, $this->db_password);
         //$pdo->exec("set names utf16");
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, 1);
         return $pdo;
     }
 
@@ -157,6 +158,7 @@ class SQLModel{
 
         $sql = trim($sql, ', ');
         $sql .= " WHERE id = $target_id";
+
         return $this->DoQuery($sql);
     }
 }
