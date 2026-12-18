@@ -18,6 +18,7 @@ class TransfersModel extends SQLModel
         iujo_banks.id as iujo_bank,
         iujo_banks.account_number,
         banks.name as bank,
+        banks.code as bank_code,
         banks.id as bank_id,
         banks.image
         FROM 

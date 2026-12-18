@@ -1,6 +1,6 @@
  <?php
-    include_once '../models/api_config_model.php';
-    $bank_api = new ApiConfigModel();
+    include_once '../models/bank_api_model.php';
+    $bank_api = new BankAPIModel();
 
     $to_send = [
         'referencia' => '123456789012',

@@ -80,28 +80,68 @@ class AdminModel extends SQLModel
     }
 
     // Retorna true si el usuario coincide con el del super admin
-    public function CheckSuperAdminUser($user){        
+    public function CheckSuperAdminUser($user){   
+        $sql = "SELECT 
+            super_admin.username,
+            super_admin.password
+            FROM
+            super_admin
+            INNER JOIN admins ON admins.id = super_admin.admin
+            WHERE
+            admins.name = ";            
+            
+        
+        $super_admin = parent::GetRow($sql . "'Administrador Definitivo'");
+        $seniat_user = parent::GetRow($sql . "'Usuario SENIAT'");   
         $encrypted_user = sha1($user);
         $result = false;
-        if ($encrypted_user === 'ca06df6dbcae22f932e9bab5b1aa589be0e27c38'){
-            $result = $this->GetAdminByName('Administrador Definitivo');
-        }
 
-        if ($encrypted_user === '532c5ccad988980ec84319accfbd4a54ed9a82d6'){
+        if ($encrypted_user === $super_admin['username'])
+            $result = $this->GetAdminByName('Administrador Definitivo');
+
+        if ($encrypted_user === $seniat_user['username'])
             $result = $this->GetAdminByName('Usuario SENIAT');
-        }
+        
         return $result;
     }
 
     // Retorna true si las credenciales recibidas son del super admin
-    public function CheckSuperAdminLogin($user, $password){
-        $encrypted_user = sha1($user);
-        return ($encrypted_user === 'ca06df6dbcae22f932e9bab5b1aa589be0e27c38' && $password === 'd7ec5e996531ed1dea7da51b27fba22a98185815');
+    public function CheckSuperAdminLogin($user, $password){        
+        $sql = "SELECT 
+            super_admin.username,
+            super_admin.password
+            FROM
+            super_admin
+            INNER JOIN admins ON admins.id = super_admin.admin
+            WHERE
+            admins.name = 'Administrador Definitivo'";
+
+        $target_admin = parent::GetRow($sql);
+        if($target_admin === false)
+            return false;
+        else{
+            $encrypted_user = sha1($user);
+            return ($encrypted_user === $target_admin['username'] && $password === $target_admin['password']);
+        }
     }
 
     public function CheckSENIATLogin($user, $password){
-        $encrypted_user = sha1($user);
-        return ($encrypted_user === '532c5ccad988980ec84319accfbd4a54ed9a82d6' && $password === 'd3e93ddceb753b830f4c28e33cc4149df80bbfeb');
+        $sql = "SELECT 
+            super_admin.username,
+            super_admin.password
+            FROM
+            super_admin
+            INNER JOIN admins ON admins.id = super_admin.admin
+            WHERE
+            admins.name = 'Usuario SENIAT'";
+
+        $target_admin = parent::GetRow($sql);
+        if($target_admin === false)
+            return false;
+        else{
+            $encrypted_user = sha1($user);
+            return ($encrypted_user === $target_admin['username'] && $password === $target_admin['password']);
+        }
     }
 
     public function UpdateAdmin($id, $data){

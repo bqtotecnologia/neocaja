@@ -18,10 +18,9 @@
     }
 
     async function TryRegisterPayment(payData){        
-        var url = '<?= $base_url ?>/api/reconcile_remote_payment.php'
+        var url = '<?= $base_url ?>/api/handle_remote_payment.php'
 
         const dataToSend = {
-            'account': '<?= $target_account['id'] ?>',
             'products': selectedProducts,
             'payment_method_type': paymentMethodSelected,
             'payData': payData
@@ -30,6 +29,12 @@
         if(paymentMethodSelected === 'mobile_payment'){
             dataToSend['payment_method'] = mobilePaymentSelected
         }
+
+        if(paymentMethodSelected === 'transfer'){
+            dataToSend['payment_method'] = transferSelected
+        }
+
+        console.log(dataToSend)
 
         var fetchConfig = {
             method: 'POST', 

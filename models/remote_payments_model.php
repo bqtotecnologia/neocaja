@@ -4,48 +4,53 @@ include_once 'SQL_model.php';
 class RemotePaymentsModel extends SQLModel
 { 
     public $SELECT_TEMPLATE = "SELECT
-        polymorph.fullname,
-        polymorph.cedula,
-        polymorph.cedula_letter,
-        polymorph.account_id,
-        polymorph.invoice_id,
-        polymorph.invoice_number,
+        accounts.id,
+        CONCAT(accounts.surnames, ' ', accounts.names) as fullname,
+        accounts.cedula_letter as account_cedula_letter,
+        accounts.cedula as account_cedula,
+        accounts.account_id,
+        invoices.invoice_id,
+        invoices.invoice_number,
+        invoices.control_number,
         remote_payments.id,
         remote_payments.payment_method_type,
         remote_payments.payment_method,
-        remote_payments.price,
-        remote_payments.ref,
-        remote_payments.document,
-        remote_payments.state,
-        remote_payments.response,
-        remote_payments.created_at,
-        remote_payments.date,
-        remote_payments.related_id,
         remote_payments.capture,
-        remote_payments.related_with
+        remote_payments.ref,
+        remote_payments.document_letter as remote_payment_document_letter,
+        remote_payments.document_number as remote_payment_document_number,
+        remote_payments.bank_transaction_id,
+        polymorph.iujo_bank,
+        polymorph.bank_id,
+        polymorph.bank_name,
+        polymorph.bank_code
         FROM
         remote_payments
+        INNER JOIN invoices ON invoices.id = remote_payments.invoice
+        INNER JOIN accounts ON accounts.id = invoices.account
         INNER JOIN 
         (
-            SELECT 
-            CONCAT(accounts.surnames, ' ', accounts.names) as fullname,
-            accounts.cedula,
-            accounts.cedula_letter,
-            accounts.id as account_id,
-            invoices.id as invoice_id,
-            invoices.invoice_number
+            SELECT             
+            transfers.id as transfer_id,
+            mobile_payments.id as mobile_payment_id,
+            iujo_banks.id as iujo_bank,
+            banks.id as bank_id,
+            banks.name as bank_name,
+            banks.code as bank_code
             FROM
-            accounts
-            LEFT JOIN invoices ON invoices.account = accounts.id
+            iujo_banks
+            INNER JOIN banks ON banks.id = iujo_banks.bank
+            LEFT JOIN transfers ON transfers.bank = iujo_banks.id
+            LEFT JOIN mobile_payments ON mobile_payments.bank = iujo_banks.id
         )
         as polymorph ON
-        (polymorph.account_id = remote_payments.related_id AND remote_payments.related_with = 'client') 
+        (polymorph.transfer_id = remote_payments.payment_method AND remote_payments.payment_method_type = 'transfer') 
         OR
-        (polymorph.invoice_id = remote_payments.related_id AND remote_payments.related_with = 'invoice') 
-        -- Here yo need to place GROUP BY remote_payments.id before writting a WHERE statement
+        (polymorph.mobile_payment_id = remote_payments.payment_method AND remote_payments.payment_method_type = 'mobile_payment')         
         ";
+        // Here yo need to place GROUP BY remote_payments.id before writting a WHERE statement
 
-    public function CreatePayment($data){        
+    public function CreateRemotePayment($data){
         $created = parent::SimpleInsert('remote_payments', $data);
         if($created === true){
             $sql = "SELECT * FROM remote_payments ORDER BY id DESC LIMIT 1";
@@ -59,6 +64,11 @@ class RemotePaymentsModel extends SQLModel
 
     public function GetAccountPayment($id){
         $sql = $this->SELECT_TEMPLATE . " WHERE remote_payments.id = $id GROUP BY remote_payments.id";
+        return parent::GetRow($sql);
+    }
+
+    public function GetRemotePaymentByTransactionId($transaction_id, $bank){
+        $sql = $this->SELECT_TEMPLATE - " WHERE polymorph.iujo_bank = $bank AND mobile_payments.transaction_id = '$transaction_id' GROUP BY remote_payments.id";
         return parent::GetRow($sql);
     }
 

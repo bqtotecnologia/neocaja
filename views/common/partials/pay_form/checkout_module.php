@@ -15,7 +15,6 @@
         var studentIntents = {}
         for(let i = 0; i < selectedProducts.length; i++){
             const currentProduct = selectedProducts[i]
-            var productId = currentProduct.id
 
             if(currentProduct.simple === 1) // No es un producto relacionado con una mensualidad
                 continue
@@ -91,7 +90,7 @@
                 if(previousFOCWasPaid === false){
                     // El estudiante NO pagó FOC el periodo anterior
                     if(studentIntents[period.name]['foc'] > 0){ // Se está intentando pagar un FOC de un periodo adelantado sin pagar el anterior
-                        error = 'Estás intentando pagar un FOC de un periodo adelantado, debes pagar los FOCs anteriores (' + period.name + ')'
+                        error = 'Estás intentando pagar un FOC de un periodo adelantado, debes pagar los FOCs anteriores'
                         break;
                     }
                 }
@@ -136,7 +135,7 @@
 
                     if(studentIntents[period.name].months[month] === undefined){ // El mes no se encuentra entre los conceptos
                         // El estudiante no ha pagado el primer mes pagable
-                        if(currentAccountState.paid === 0){
+                        if(currentAccountState.paid === 0 || currentAccountState.acquitted === 0){
                             previousMonthWasFullPaid = false
                             manteinMonthSucession = false
                             previousPeriodWasPaid = false
@@ -162,7 +161,7 @@
                         }
                     }
 
-                    if(currentAccountState.paid === 1){
+                    if(currentAccountState.paid === 1 || currentAccountState.acquitted === 1){
                         if(currentIntent.paid === 1 || currentIntent.debt === 1 || currentIntent.partial === 1 || currentIntent.remaining === 1){
                             // Intentó pagarle una mensualidad, diferencia mensualidad o abono mensualidad a un mes que ya está pagado
                             error = 'Usted no requiere pagar ' + msgTemplate
@@ -170,7 +169,7 @@
                         }
                     }
 
-                    if(currentAccountState.paid === 0 && currentAccountState.debt === 1){
+                    if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0 && currentAccountState.debt === 1){
                         // El estudiante NO ha pagado el mes y está moroso
                         if((currentIntent.paid === 1 || currentIntent.remaining === 1) && currentIntent.debt === 0){ // Intentando pagar el mes sin haber pagado la mora
                             error = 'Antes de pagar una mensualidad, debe pagar la Diferencia Mensualidad de ' + msgTemplate
@@ -183,7 +182,7 @@
                         }                           
                     }
 
-                    if(currentAccountState.paid === 0 && currentAccountState.debt === 0){
+                    if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0 && currentAccountState.debt === 0){
                         // El estudiante NO ha pagado el mes y NO está moroso
                         if(currentIntent.debt === 1){ // Intentando cobrarle la mora sin estar moroso
                             error = 'No puedes pagar la diferencia mensualidad sin estar morodo en ' + msgTemplate
@@ -208,7 +207,7 @@
                     }
 
                     // Si llega hasta acá es que todas las validaciones de conceptos están bien
-                    if(currentIntent.paid === 0 && currentIntent.remaining === 0){
+                    if(currentIntent.paid === 0 && currentIntent.remaining === 0 && currentIntent.acquitted === 0){
                         // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
                         previousMonthWasFullPaid = false
                         previousPeriodWasPaid = false
@@ -435,8 +434,10 @@
             }
         }
 
-        if([data.bank.value, data.ref.value, data.document_letter.value, data.document_number.value, data.capture.value].includes(''))
-            error = 'Se requieren de todos los datos para registrar el pago. (Banco, cédula del emisor, número de referencia, monto y comprobante de pago)'
+        if(error === ''){
+            if([data.bank.value, data.ref.value, data.document_letter.value, data.document_number.value, data.capture.value].includes(''))
+                error = 'Se requieren de todos los datos para registrar el pago. (Banco, cédula del emisor, número de referencia, monto y comprobante de pago)'
+        }
 
 
         if(error === ''){
@@ -470,15 +471,21 @@
             var confirm = null
             confirm = await ConfirmRegisterPayment(data)
             if(confirm){
-                var base64Image = GetImageAsBase64(data.capture)
+                let reader = new FileReader();
+                let file = data.capture.files[0];
+
+                reader.readAsDataURL(file);
+                reader.onloadend = () => {
+                    payData['image'] = reader.result;
+                };
 
                 var payData = {
                     'bank': data.bank.value,
+                    'date': rateDate,
                     'ref': data.ref.value,
                     'document_letter': data.document_letter.value,
                     'document_number': data.document_number.value,
                     'price': price,
-                    'image': base64Image
                 }
 
                 const response = await TryRegisterPayment(payData)

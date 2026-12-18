@@ -622,23 +622,16 @@ if($error === ''){
 
 if($error === ''){
     // Agregamos los conceptos de la factura
-    foreach($concepts as $concept){
-        $created = $invoice_model->AddConceptToInvoice($concept, strval($target_invoice['id']));
-        if($created === false){
-            $error = 'Ocurrió un error al intentar agregar el concepto del producto de monto ' . $concept['price'];
-            break;
-        }
-    }
+    $created = $invoice_model->AddConceptToInvoice($concepts, strval($target_invoice['id']));
+    if($created === false)
+        $error = 'Ocurrió un error al intentar agregar los conceptos a la factura';
 }
 
 if($error === ''){
-    // Agregamos los conceptos de la factura
-    foreach($payment_methods as $payment_method){        
-        $created = $invoice_model->AddPaymentMethodToInvoice($payment_method, strval($target_invoice['id']));
-        if($created === false){
-            $error = 'Ocurrió un error al intentar agregar el método de pago de monto ' . $payment_method['price'];
-            break;
-        }
+    // Agregamos los métodos de pago de la factura
+    $created = $invoice_model->AddPaymentMethodToInvoice($payment_methods, strval($target_invoice['id']));
+    if($created === false){
+        $error = 'Ocurrió un error al intentar agregar los métodos de pago a la factura';
     }
 }
 

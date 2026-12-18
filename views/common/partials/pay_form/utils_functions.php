@@ -39,6 +39,7 @@
         var file = imageInput.files[0];
         var base64Image = ''
         reader.readAsDataURL(file);
+        console.log(reader)
         reader.onloadend = () => {
             base64Image = reader.result
         };

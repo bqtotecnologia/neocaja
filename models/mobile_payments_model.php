@@ -18,6 +18,7 @@ class MobilePaymentsModel extends SQLModel
         mobile_payments.created_at,
         iujo_banks.id as iujo_bank,
         banks.name as bank,
+        banks.code as bank_code,
         banks.id as bank_id,
         banks.image
         FROM 

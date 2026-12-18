@@ -43,15 +43,46 @@ $target_account = $account_model->GetAccountByCedula($_SESSION['neocaja_cedula']
 $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
 $reversed_periods = array_reverse($periods);
 
+$youngestPayablePeriod = null;
+
 $payableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periods);
 $partialMonthly = $product_model->GetProductByName('Abono Mensualidad');
 
 $accountStates = [];
 $focDebt = [];
 foreach($reversed_periods as $period){
-    $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
     $accountStates[$period['nombreperiodo']] = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
+
+    $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
     $focDebt[$period['nombreperiodo']] = $invoice_model->GetFOCDebt($target_account, $period['idperiodo'], $acquittedMonths, 1);
+
+    // Verificamos que sea el primer periodo pagable
+    if($youngestPayablePeriod === null){
+        $allPaid = true;
+
+        foreach($focDebt[$period['nombreperiodo']] as $signature => $focValue){
+            if($focValue > 0){ // No ha pagado algún FOC
+                $allPaid = false;
+                break;
+            }
+        }
+
+        if($allPaid === true){
+            foreach($accountStates[$period['nombreperiodo']] as $monthName => $accountState){
+                if(
+                    $accountState['paid'] === 0
+                    &&
+                    $accountState['acquitted'] === 0
+                ){ // No ha pagado algún mes
+                    $allPaid = false;
+                    break;
+                }
+            }
+        }
+
+        if($allPaid === false)
+            $youngestPayablePeriod = $period;
+    }
 }
 
 
@@ -350,7 +381,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             </div>  
         
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
-                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="price">Monto de la transacción</label>
+                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="mobile-payment-price">Monto de la transacción</label>
                                 <input value="5.000,00" class="col-12 col-lg-7 form-control text-right amount-input" autocomplete="off" id="mobile-payment-price" type="text" required>
                             </div>
         
@@ -389,7 +420,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             </div>
     
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
-                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="ref">Referencia de la transacción</label>
+                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="transfer-ref">Referencia de la transacción</label>
                                 <input value="123456" class="col-12 col-lg-7 form-control" autocomplete="off" id="transfer-ref" type="text" maxlength="11" minlength="6" placeholder="Referencia completa" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
                             </div>
     
@@ -405,7 +436,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             </div>  
         
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
-                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="price">Monto de la transacción</label>
+                                <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="transfer-price">Monto de la transacción</label>
                                 <input value="5.000,00" class="col-12 col-lg-7 form-control text-right amount-input" autocomplete="off" id="transfer-price" type="text" required>
                             </div>
         

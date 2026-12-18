@@ -149,30 +149,6 @@ class ProductModel extends SQLModel
         return parent::GetRows("SELECT * FROM product_history WHERE product = $productId ORDER BY created_at DESC", true);
     }
 
-    /**
-     * Retorna los productos que el estudiante aún no ha pagado, los retorna por periodos
-    */
-    public function GetAllAvailableProductsOfStudent($cedula, $letter){
-        include_once 'siacad_model.php';
-        include_once 'global_vars_model.php';
-
-        $siacad = new SiacadModel();
-        $global_vars_model = new GlobalVarsModel();
-
-        $global_vars = $global_vars_model->GetGlobalVars(true);      
-        $periods = $siacad->GetPeriodsOfStudent($cedula);
-        $result = [];
-
-        foreach($periods as $period){
-            $products = $this->GetAvailableProductsOfStudent($cedula, $letter, $period, $global_vars);
-
-            if($products !== [])
-                $result[$period['nombreperiodo']] = $products;
-        }
-
-        return $result;
-    }
-
     public function GetPayableProductsOfStudent($target_account, $periods){
         include_once 'invoice_model.php';
         $invoice_model = new InvoiceModel();
@@ -202,7 +178,7 @@ class ProductModel extends SQLModel
                 $productName = 'FOC';
                 
                 $to_add = [
-                    'id' => intval($productDict[$productName]['id']),
+                    'id' => intval($productDict[$productName]['history_id']),
                     'price' => $to_pay,
                     'period' => $period['nombreperiodo'],
                     'month' => '',
@@ -220,7 +196,7 @@ class ProductModel extends SQLModel
                     $retardPrice = $debt['retard']['detail'][$month];
                     $productName = 'Diferencia Mensualidad';
                     $to_add = [
-                        'id' => intval($productDict[$productName]['id']),
+                        'id' => intval($productDict[$productName]['history_id']),
                         'price' => $retardPrice,
                         'period' => $period['nombreperiodo'],
                         'month' => $month,
@@ -240,7 +216,7 @@ class ProductModel extends SQLModel
                     $productName = 'Mensualidad';
 
                 $to_add = [
-                    'id' => intval($productDict[$productName]['id']),
+                    'id' => intval($productDict[$productName]['history_id']),
                     'price' => $monthPrice,
                     'period' => $period['nombreperiodo'],
                     'month' => $month,
@@ -265,7 +241,7 @@ class ProductModel extends SQLModel
                 continue;
 
             $to_add = [
-                'id' => $pr['id'],
+                'id' => $pr['history_id'],
                 'price' => floatval($pr['price']),
                 'period' => '',
                 'month' => '',
@@ -278,84 +254,6 @@ class ProductModel extends SQLModel
         }
         
         return $productList;
-    }
-
-    public function GetAvailableProductsOfStudent($cedula, $letter, $period, $global_vars){
-        include_once 'invoice_model.php';
-        include_once 'account_model.php';
-        include_once 'absolution_model.php';
-
-        $invoice_model = new InvoiceModel();
-        $account_model = new AccountModel();
-        $absolution_model = new AbsolutionModel();
-
-        $period_id = $period['idperiodo'];
-        $periodName = $period['nombreperiodo'];
-          
-        $monthly = $this->GetProductByNameBeforeDate('Mensualidad', $period['fechafin']);
-        $monthlyPrice = floatval($monthly['price']);
-        $foc = $this->GetProductByNameBeforeDate('FOC', $period['fechafin']);
-
-        $target_account = $account_model->GetAccountByCedula($cedula, $letter);
-        $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period_id);
-        $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
-        if($scholarshipped){
-            $monthlyPrice = $monthlyPrice - ($monthlyPrice * (floatval($target_account['scholarship_coverage']) / 100));
-        }
-        
-        $monthStates = $invoice_model->GetAccountState($target_account['id'], $period_id);
-        
-        $nonPaid = [];
-        if($invoice_model->AccountPaidFOCOnPeriod($target_account['id'], $period_id) === false){
-            // El estudiante no ha pagado FOC, vamos a ver si está absuelto de pagarlo
-            if(!in_array('FOC', $acquittedMonths)){
-                // No está absuelto de FOC
-                $to_add = [
-                    'name' => $periodName . ' FOC',
-                    'price' => floatval($foc['price']),
-                    'code' => sha1($periodName . $cedula . 'F'),
-                    'month' => null,
-                    'period' => $periodName,
-                ];
-                array_push($nonPaid, $to_add);
-            }
-        }
-            
-        foreach($monthStates as $month => $value){
-            if($value['paid'] === 1 || $value['acquitted'] === 1)
-                continue;
-
-            $monthFinalPrice = $monthlyPrice;
-
-            $monthNumber = intval($this->GetMonthNumberByName($month));
-
-            $to_add = [
-                'name' => $periodName . ' Mensualidad ' . $month,
-                'code' => $periodName . $cedula . 'M' . $monthNumber,
-                'month' => $monthNumber,
-                'period' => $periodName,
-            ];
-
-            if($value['partial'] === 1){                
-                $remaining = $invoice_model->GetRemainingPriceOfMonthOfStudent($monthNumber, $cedula, $period_id);
-                $to_add['name'] = 'Restante ' . $to_add['name'];
-                $monthFinalPrice -= $remaining;
-                $to_add['code'] .= 'P';
-            }
-
-            if($value['debt'] === 1){
-                $to_add['name'] .= ' con mora';
-                $monthFinalPrice += $monthFinalPrice * ($global_vars['Porcentaje mora'] / 100);
-                $monthFinalPrice = round(floatval($monthFinalPrice), 2);
-                $to_add['code'] .= 'R';
-            }
-            
-            $to_add['price'] = $monthFinalPrice;
-            $to_add['code'] = sha1($to_add['code']);
-
-            array_push($nonPaid, $to_add);
-        }
-        return $nonPaid;
     }
 
     public function ProductIsDeletable($id){

@@ -2,7 +2,7 @@
 
 include_once 'SQL_model.php';
 
-class ApiConfigModel extends SQLModel
+class BankAPIModel extends SQLModel
 {    
     public $credentials = [];
 
@@ -35,4 +35,23 @@ class ApiConfigModel extends SQLModel
         $decryptedData = openssl_decrypt($encryptedData, 'AES-128-CBC', $this->credentials['vdc_encryption_key'], 0, $this->credentials['vdc_encryption_vector']);
         return $decryptedData;
     }
+
+    ////////////////////////////////////////////   VENEZOLANO DE CRÉDITO   ////////////////////////////////////////////
+    public function MobilePaymentExistsOnVenezolanoDeCredito($baseApiData){
+
+    }
+    
+    public function TransferExistsOnVenezolanoDeCredito($baseApiData){
+
+    }
+    
+    ////////////////////////////////////////////   MERCANTIL   ////////////////////////////////////////////
+    public function MobilePaymentExistsOnMercantil($baseApiData){
+
+    }
+    
+    public function TransferExistsOnMercantil($baseApiData){
+
+    }
+    
 }

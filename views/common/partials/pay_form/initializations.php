@@ -40,7 +40,7 @@
     const addProductBtn = document.getElementById('add-product-btn')
 
     const maxCaptureSize = 1024 * 1024 // 1MB
-    const availablePaymentMethods = ['mobile_payment']
+    const availablePaymentMethods = ['mobile_payment', 'transfer']
 
     const monthNumbersByName = {
         'Enero': 1,
@@ -88,6 +88,14 @@
     })   
 </script>
 
+<script>
+    youngestPayablePeriod = {
+        'id': '<?= $youngestPayablePeriod['idperiodo'] ?>',
+        'name': '<?= $youngestPayablePeriod['nombreperiodo'] ?>',
+        'order': '<?= $youngestPayablePeriod['ordenperiodo'] ?>',
+    }
+</script>
+
 
 <?php foreach($reversed_periods as $period) { ?>
     <script>
@@ -97,9 +105,6 @@
             'order': '<?= $period['ordenperiodo'] ?>',
         }
         periodList.push(period)
-
-        if(youngestPayablePeriod === null)
-            youngestPayablePeriod = period
     </script>
 <?php } ?>
 

@@ -82,12 +82,7 @@ class InvoiceModel extends SQLModel
         return $result;
     }
 
-    public function AddConceptToInvoice(array $concept, string $invoice_id){
-        $product_history = $concept['history_id'];
-        $price = $concept['price'];
-        $month = $concept['month'];
-        $period = $concept['period'];
-
+    public function AddConceptToInvoice(array $concepts, string $invoice_id){
         $sql = "INSERT INTO concepts
         (
         product,
@@ -96,27 +91,22 @@ class InvoiceModel extends SQLModel
         month,
         period
         )
-        VALUES
-        (
-        $product_history,
-        $price,
-        $invoice_id,
-        $month,
-        $period
-        )";
+        VALUES ";
 
+        foreach($concepts as $concept){
+            $product_history = $concept['history_id'];
+            $price = $concept['price'];
+            $month = $concept['month'];
+            $period = $concept['period'];
+    
+            $sql .= "($product_history, $price, $invoice_id, $month, $period), ";
+        }
+
+        $sql = trim($sql, ', ');
         return parent::DoQuery($sql);
     }
 
-    public function AddPaymentMethodToInvoice(array $payment_method, string $invoice_id){
-        $method = $payment_method['method'];
-        $coin = $payment_method['coin'];
-        $salepoint = $payment_method['salepoint'];
-        $document_number = $payment_method['document_number'];
-        $bank = $payment_method['bank'];
-        $price = $payment_method['price'];
-        $igtf = $payment_method['igtf'];
-
+    public function AddPaymentMethodToInvoice(array $payment_methods, string $invoice_id){
         $sql = "INSERT INTO invoice_payment_method
             (
             invoice,
@@ -128,18 +118,21 @@ class InvoiceModel extends SQLModel
             document_number,
             igtf
             )
-            VALUES
-            (
-            $invoice_id,
-            $method,
-            $price,
-            $coin,
-            $bank,
-            $salepoint,
-            $document_number,
-            $igtf
-            )";
+            VALUES ";
 
+        foreach($payment_methods as $payment_method){
+            $method = $payment_method['method'];
+            $coin = $payment_method['coin'];
+            $salepoint = $payment_method['salepoint'];
+            $document_number = $payment_method['document_number'];
+            $bank = $payment_method['bank'];
+            $price = $payment_method['price'];
+            $igtf = $payment_method['igtf'];
+
+            $sql .= "($invoice_id, $method, $price, $coin, $bank, $salepoint, $document_number, $igtf), ";
+        }
+
+        $sql = trim($sql, ', ');
         return parent::DoQuery($sql);
     }
 
@@ -436,7 +429,7 @@ class InvoiceModel extends SQLModel
         $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
         $global_vars = $global_model->GetGlobalVars(true);
         $periodMonthRange = $period_range_model->GetPeriodRangeOfPeriod($periodId);
-        $periodMonths = $period_range_model->GetMonthsOfPeriod($periodId, true);
+        $periodMonths = $period_range_model->GetMonthsOfPeriod($periodId, true); // Array con los nombres de los meses
 
         if(intval($periodMonthRange['first_semester_extra_month']) === 1){
             $add_extra_month = $siacad->StudentRequireExtraMonth($target_account['cedula'], $target_period);
@@ -744,6 +737,44 @@ class InvoiceModel extends SQLModel
     }
 
     /**
+     * Recibe el id de una cuenta, un nombre de periodo y un número de mes para retornar la deuda en dólares del estudiante en el mes y periodo indicado
+     */
+    public function GetSpecificDebtOfStudent($account, $period, $month){
+        include_once 'siacad_model.php';
+        include_once 'product_model.php';
+        include_once 'account_model.php';
+        include_once 'absolution_model.php';
+
+        $siacad = new SiacadModel();
+        $product_model = new ProductModel();
+        $account_model = new AccountModel();
+        $absolution_model = new AbsolutionModel();
+
+        $target_period = $siacad->GetPeriodoByName($period);
+        $target_account = $account_model->GetAccount($account);
+
+        $monthly = $product_model->GetProductByNameBeforeDate('Mensualidad', $target_period['fechafin']);
+        $monthlyPrice = floatval($monthly['price']);
+
+        
+        $paid = $this->GetRemainingPriceOfMonthOfStudent($monthlyPrice, $month, $target_account['id'], $period['idperiodo']);
+        $monthlyPrice -= $paid; // Le restamos lo que ya ha pagado
+
+        // Le restamos al monto si es becado
+        $scholarshipped = !($target_account['scholarship'] === NULL && $target_account['scholarship_coverage'] === NULL);
+        if($scholarshipped){
+            $monthlyPrice = $monthlyPrice - ($monthlyPrice * (floatval($target_account['scholarship_coverage']) / 100));
+        }       
+
+        // Si está absuelto no debe pagar nada
+        $acquittedMonths =  $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $periodId);
+        if(in_array(strval($month), $acquittedMonths))
+            $monthlyPrice = 0;        
+
+        return $monthlyPrice;
+    }
+
+    /**
      * Recibe una cuenta, un id de periodo, una lista con los meses y/o FOCs absueltos y el precio del FOC.
      * Retorna un array así: ['codigomateria del FOC' => lo que debe pagar para ese FOC]
      */
@@ -800,9 +831,10 @@ class InvoiceModel extends SQLModel
     }
 
     /**
-     * Retorna el monto restante a pagar de una mensualidad
+     * Retorna el monto bruto en dólares que le corresponde pagar a un estudiante una mensualidad.
+     * No tiene en cuenta absoluciones ni becas
      */
-    public function GetRemainingPriceOfMonthOfStudent($monthNumber, $cedula, $period){
+    public function GetRemainingPriceOfMonthOfStudent($fullPrice, $monthNumber, $account_id, $period){
         $sql = "SELECT
             concepts.price
             FROM
@@ -812,21 +844,40 @@ class InvoiceModel extends SQLModel
             INNER JOIN account_history ON account_history.id = invoices.account 
             INNER JOIN accounts ON accounts.id = account_history.account 
             WHERE
-            accounts.cedula = '$cedula' AND
+            accounts.id = '$account_id' AND
             invoices.period = $period AND
-            products.name = 'Abono Mensualidad' AND
+            (products.name = 'Mensualidad' OR products.name = 'Saldo Mensualidad') AND
             concepts.month = $monthNumber AND
             invoices.invoice_state = 'Activa'";
 
-        $paid = 0;
-        $prices = parent::GetRows($sql);
-        if($prices !== false){
-            foreach($prices as $price){
-                $paid += $price['price'];
-            }
-        }
+        $fullPaid = parent::GetRows($sql, true);
+        if(count($fullPaid) > 0) // Ya ha pagado la mensualidad
+            return 0;
 
-        return $paid;
+        // Si no la ha pagado verificamos si ha abonado
+        $sql = "SELECT
+            SUM(concepts.price) as paid
+            FROM
+            invoices
+            INNER JOIN concepts ON concepts.invoice = invoices.id
+            INNER JOIN products ON products.id = concepts.product
+            INNER JOIN account_history ON account_history.id = invoices.account 
+            INNER JOIN accounts ON accounts.id = account_history.account 
+            WHERE
+            accounts.id = '$account_id' AND
+            invoices.period = $period AND
+            products.name = 'Abono Mensualidad' AND
+            concepts.month = $monthNumber AND
+            invoices.invoice_state = 'Activa'
+            GROUP BY
+            accounts.id";
+
+        $paid = 0;
+        $result = parent::GetRow($sql);
+        if($result !== false)
+            $paid = floatval($result['paid']);
+
+        return $fullPrice - $paid;
     }
 
     /**
