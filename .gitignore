@@ -3,7 +3,7 @@ models/SQL_model.php
 models/bdusuarios_model.php
 models/siacad_model.php
 
-images/payments_captures/*
+images/payment_captures/*
 
 python/venv
 python/__pycache__

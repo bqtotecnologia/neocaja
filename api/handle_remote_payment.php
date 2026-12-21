@@ -94,9 +94,11 @@ if($error === ''){
 
     $periodList = array_reverse($siacad->GetPeriodsOfStudent($target_account['cedula']));
 
-    $availableProducts = $product_model->GetPayableProductsOfStudent($target_account['id'], $periodList);
+    $availableProducts = $product_model->GetPayableProductsOfStudent($target_account, $periodList);
     $partialMonthly = $product_model->GetProductByName('Abono Mensualidad');
-    $usdValue = floatval($usd['value']);
+    $focProduct = $product_model->GetProductByName('FOC');
+    $usdValue = floatval($usd['price']);
+
     $productsFinalPrice = 0;
     $productsOk = 0;
 
@@ -117,15 +119,30 @@ if($error === ''){
             continue;
         }
 
+        if($studentProduct['id'] === intval($focProduct['history_id'])){                    
+            if(round(floatval($focProduct['price']), 2) !== round($studentProduct['price'], 2)){
+                $studentBsValue = $studentProduct['price'] * $usdValue;
+                $realBsValue = ($focProduct['price']) * $usdValue;
+                $error = 'Se ha recibido un monto alterado para el producto ' . $studentProduct['name'] . ' (' . $studentBsValue. ') cuando en realidad debería ser: ' . $realBsValue;
+                break;
+            }
+
+            $productsOk++;
+            continue;
+        }
+
+
         foreach($availableProducts as $realProduct){
             if(
-                $studentProduct['id'] === intval($realProduct['history_id'])
+                $studentProduct['id'] === intval($realProduct['id'])
                 &&
                 $studentProduct['period'] === $realProduct['period']
                 &&
                 $product_model->month_translate[strval($studentProduct['month'])] === $realProduct['month']
             ){
-                if(floatval($realProduct['price']) !== $studentProduct['price']){
+
+
+                if(round(floatval($realProduct['price']),2 ) !== round($studentProduct['price'], 2)){
                     $studentBsValue = $studentProduct['price'] * $usdValue;
                     $realBsValue = ($realProduct['price']) * $usdValue;
                     $error = 'Se ha recibido un monto alterado para el producto ' . $studentProduct['name'] . ' (' . $studentBsValue. ') cuando en realidad debería ser: ' . $realBsValue;
@@ -133,22 +150,22 @@ if($error === ''){
                 }
             }
         }
-
+    
         if($error !== '')
             break;
 
         $productsOk++;
     }
 }
-
+            
 if($error === ''){
     if($productsOk !== count($post['products']))
         $error = 'Se ha detectago alguna inconsistencia entre los productos seleccionados y los productos reales';
 }
 
 if($error === ''){       
-    $bsFinalPrice = $productsFinalPrice * $usdValue;
-    if($bsFinalPrice !== floatval($payData['price']))
+    $bsFinalPrice = round($productsFinalPrice * $usdValue, 2);
+    if($bsFinalPrice !== round(floatval($payData['price']), 2))
         $error = 'El monto del pago (' . $payData['price'] . ') y el monto de los productos (' . $bsFinalPrice . ') no coinciden';
 }
 
@@ -169,12 +186,18 @@ if($error === ''){
         if($product['simple'] === 1) // No es un producto relacionado con una mensualidad
             continue;
 
-        $month = $product['month'];
-        $monthName = $month_translate[strval($month)];
         $period = $product['period'];
 
         if(!isset($studentIntents[$period]))
             $studentIntents[$period] = ['months' => [], 'foc' => 0];
+
+        if($product['real_name'] === 'FOC'){
+            $studentIntents[$period]['foc']++;
+            continue;
+        }
+
+        $month = $product['month'];
+        $monthName = $month_translate[strval($month)];
 
         if(!isset($studentIntents[$period]['months'][$monthName]))
             $studentIntents[$period]['months'][$monthName] = ['paid' => 0, 'debt' => 0, 'partial' => 0, 'remaining' => 0];
@@ -191,8 +214,6 @@ if($error === ''){
         if($product['real_name'] === 'Saldo Mensualidad')
             $studentIntents[$period]['months'][$monthName]['remaining'] = 1;
 
-        if($product['real_name'] === 'FOC')
-            $studentIntents[$period]['foc']++;
     }
 }
 
@@ -202,7 +223,9 @@ if($error === ''){
         // Por lo tanto ahora debemos contrastar las intenciones de la compra con el estado de cuenta del estudiante
         // Y así poder comprobar que no esté intentando pagar un mes por adelantado o una diferencia mensualidad donde no la hay
         include_once '../models/account_model.php';
+        include_once '../models/absolution_model.php';
         $account_model = new AccountModel();
+        $absolution_model = new AbsolutionModel();
         
         $accountStates = [];
         $youngestPayablePeriod = null;
@@ -210,14 +233,13 @@ if($error === ''){
 
         foreach($periodList as $period){
             $accountStates[$period['nombreperiodo']] = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
-
             $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
             $focDebt[$period['nombreperiodo']] = $invoice_model->GetFOCDebt($target_account, $period['idperiodo'], $acquittedMonths, 1);
 
             foreach($accountStates[$period['nombreperiodo']] as $monthName => $accountState){
-                $youngestPayableMonths[$period['nombreperiodo']] = intval($this->GetMonthNumberByName($monthName));
+                $youngestPayableMonths[$period['nombreperiodo']] = intval($account_model->GetMonthNumberByName($monthName));
                 break;
-            }
+            }            
 
             // Verificamos que sea el primer periodo pagable
             if($youngestPayablePeriod === null){
@@ -246,7 +268,7 @@ if($error === ''){
                 if($allPaid === false)
                     $youngestPayablePeriod = $period;
             }
-        }
+        }        
 
         $youngestReached = false;
         $previousFOCWasPaid = true;
@@ -319,6 +341,7 @@ if($error === ''){
 
             $previousMonthWasFullPaid = true;
             $manteinMonthSucession = true;
+            
 
             foreach($accountStates[$period['nombreperiodo']] as $month => $currentAccountState){
                 $currentAccountState = $accountStates[$period['nombreperiodo']][$month];
@@ -376,7 +399,7 @@ if($error === ''){
                 if($currentAccountState['paid'] === 0 && $currentAccountState['acquitted'] === 0 && $currentAccountState['debt'] === 0){
                     // El estudiante NO ha pagado el mes y NO está moroso
                     if($currentIntent['debt'] === 1){ // Intentando cobrarle la mora sin estar moroso
-                        $error = 'No puedes pagar la diferencia mensualidad sin estar morodo en ' . $msgTemplate;
+                        $error = 'No puedes pagar la diferencia mensualidad sin estar moroso en ' . $msgTemplate;
                         break;
                     }
                 }
@@ -428,13 +451,13 @@ if($error === ''){
 }
 
 if($error === ''){
-    include_once '../utils/phone_and_letters.php';
+    include_once '../utils/phones_and_letters.php';
     if(!in_array($payData['document_letter'], $document_letters))
         $error = 'La letra del documento de la cuenta emisora es inválida';
 }
 
 if($error === ''){
-    if(Validator::ValueIsInteger($payData['cedula']) === false)
+    if(Validator::ValueIsInteger($payData['document_number']) === false)
         $error = 'El número del documento de la cuenta emisora es inválido';
 }
 
@@ -496,9 +519,9 @@ if($error === ''){
 if($error === ''){
     include_once '../models/bank_api_model.php';
     $bank_api_model = new BankAPIModel();
-
     $bankResponse = null;
-    if($target_payment_method['bank_code'] === ''){ // Venezolano de crédito
+        
+    if($target_payment_method['bank_code'] === '0104'){ // Venezolano de crédito
         if($post['payment_method_type'] === 'mobile_payment'){
             $bankResponse = $bank_api_model->MobilePaymentExistsOnVenezolanoDeCredito($baseAPIData);
         }
@@ -506,7 +529,7 @@ if($error === ''){
             $bankResponse = $bank_api_model->TransferExistsOnVenezolanoDeCredito($baseAPIData);
         }          
     }
-    else if ($target_payment_method['bank_code'] === ''){ // Mercantil
+    else if ($target_payment_method['bank_code'] === '0105'){ // Mercantil
         if($post['payment_method_type'] === 'mobile_payment'){
             $bankResponse = $bank_api_model->MobilePaymentExistsOnMercantil($baseAPIData);
         }
@@ -514,21 +537,24 @@ if($error === ''){
             $bankResponse = $bank_api_model->TransferExistsOnMercantil($baseAPIData);
         } 
     }
+
+    if($bankResponse['status'] === false){
+        $error = $bankResponse['error'];
+    }
 }
 
 if($error === ''){
     include_once '../models/remote_payments_model.php';
     $remote_payment_model = new RemotePaymentsModel();
 
-    // TODO: Validar acá que no utilicen el mismo código de referencia
-    $exists = $remote_payment_model->GetRemotePaymentByTransactionId($bankResponse['transaction_id'], $target_payment_method['iujo_bank']);
+    $exists = $remote_payment_model->GetRemotePaymentByTransactionId($bankResponse['bank_transaction_id'], $target_payment_method['iujo_bank']);
+
     if($exists !== false)
-        $error = 'Esta transacción ya fue registrada en nuestro sistema';
+        $error = 'Esta transacción ya fue registrada en nuestro sistema';   
 }
 
 if($error === ''){
     // Todo en orden, se procede a facturar
-    $deleteInvoice = false;
     $latestNumbers = $invoice_model->GetLatestInvoiceNumbers();
     $invoice_number = $latestNumbers['invoice_number'];
     $control_number = $latestNumbers['control_number'];
@@ -536,17 +562,17 @@ if($error === ''){
     $invoice_data = [
         'invoice_number' => $invoice_number,
         'control_number' => $control_number,
-        'rate-date' => $rateDate->format('Y-m-d'),
-        'account' => $target_account['id'],
-        'observation' => '',
+        'rate-date' => $rateDate,
+        'account' => $target_account['account_history_id'],
+        'observation' => 'NULL',
     ];
 
     $current_period = $siacad->GetCurrentPeriodo();
+    
     $target_invoice = $invoice_model->CreateInvoice($invoice_data, $current_period['idperiodo']);
     if($target_invoice === false)
         $error = 'Hubo un error al crear la factura';
 }
-
 
 if($error === ''){
     // Agregamos los conceptos de la factura
@@ -557,75 +583,100 @@ if($error === ''){
         $to_add = [
             'history_id' => $product['id'],
             'price' => round(floatval($product['price']), 2),
-            'month' => $product['month'],
+            'month' => 'NULL',
             'period' => $periodsDict[$product['period']]['idperiodo'],
-        ];
+        ];       
+
+        if(isset($product['month']))
+            $to_add['month'] = $product['month'];
 
         array_push($concepts, $to_add);
     }
 
     $created = $invoice_model->AddConceptToInvoice($concepts, strval($target_invoice['id']));
-    if($created === false){
+    if($created === false)
         $error = 'Ocurrió un error al intentar agregar los conceptos a la factura';
-        $deleteInvoice = true;
-    }
 }
 
 if($error === ''){
     include_once '../models/payment_method_model.php';
     $payment_method_model = new PaymentMethodModel();
 
-    $invoice_payment_method = $payment_method_model->GetPaymentMethodTypeByName($paymentMethodSpanish);
-    $bolivar = $coin_model->GetCoinPriceOfDateByName('Bolívar', $rateDate->format('Y-m-d'));
+    $invoice_payment_method = $payment_method_model->GetPaymentMethodTypeByName($paymentMethodSpanish);    
+    $bolivar = $coin_model->GetCoinByName('Bolívar');
+
     $payment_methods = [
         [
             'method' => $invoice_payment_method['id'],
-            'coin' => $bolivar['id'],
+            'coin' => $bolivar['history_id'],
             'salepoint' => 'NULL',
             'document_number' => $payData['ref'],
             'bank' => $target_payment_method['iujo_bank'],
-            'price' => $payData['price'],
+            'price' => "'" . $payData['price'] . "'",
             'igtf' => '0',
         ]
     ];
+
     // Agregamos el método de pago de la factura
     $created = $invoice_model->AddPaymentMethodToInvoice($payment_methods, strval($target_invoice['id']));
-    if($created === false){
+    
+    if($created === false)
         $error = 'Ocurrió un error al intentar agregar los métodos de pago a la factura';
-        $deleteInvoice = true;
+}
+
+if($error === ''){
+    if (preg_match('/^data:image\/(\w+);base64,/', $payData['image'], $imageFormat)) {
+        $imageData = substr($payData['image'], strpos($payData['image'], ',') + 1);
+        $imageFormat = strtolower($imageFormat[1]); // jpg, png, jpeg
+
+        if (!in_array($imageFormat, [ 'jpg', 'jpeg', 'png' ])) {
+            $error = 'Formato de imagen no permitido. Solo se admiten formatos jpg, png o jpeg';
+        }
+        $imageData = str_replace( ' ', '+', $imageData );
+        $imageData = base64_decode($imageData);
+
+        if ($imageData === false) {
+            $error = 'Ocurrió un error al desencriptar la imagen en formato base64';
+        }
+    } else {
+        $error = 'La imagen recibida no cumple con un formato base64 correcto';
     }
 }
 
 if($error === ''){
-    // TODO: Guardar la imagen en $payData['image']
+    $timezone = new DateTimeZone('America/Caracas');
+    $now = new DateTime('now', $timezone);
+    $uploaddir = realpath('../images/payment_captures');
+
+    $newImageName = date_timestamp_get($now) . '.' . $imageFormat;
+    $uploadPath = $uploaddir . '/' . $newImageName;
+
+    $uploaded = file_put_contents($uploadPath, $imageData);
+    if($uploaddir === false)
+        $error = 'Hubo un error al intentar subir el capture del pago';
 }
 
 if($error === ''){
     // Ya con la factura, registramos el pago remoto
-
     $data = [
         'invoice' => $target_invoice['id'],
         'payment_method_type' => $post['payment_method_type'],
         'payment_method' => $target_payment_method['id'],
-        'capture' => $captureName,
+        'capture' => $newImageName,
         'ref' => $payData['ref'],
         'document_letter' => $payData['document_letter'],
         'document_number' => $payData['document_number'],
-        //'bank_transaction_id' => $bankResponse['transaction_id'],
+        'bank_transaction_id' => $bankResponse['bank_transaction_id'],
     ];
 
     $created = $remote_payment_model->CreateRemotePayment($data);
 }
 
-$error = 'Todo en orden';
-
-
-
-
 if($error === ''){
+    $invoice_model->UpdateInvoiceNumbers();
     $response = [
         'status' => true,
-        'data' => $usd_value['price']
+        'data' => ['message' => 'Pago remoto registrado exitosamente']
     ];
 }else{
     $response = [
@@ -634,6 +685,7 @@ if($error === ''){
     ];
 }
 
+//$response = ['status' => false, 'message' => 'Kkkkk'];
 $json_data = json_encode($response, JSON_UNESCAPED_UNICODE); // Para que acepte las tildes
 header('Content-Type: application/json');
 echo $json_data;

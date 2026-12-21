@@ -185,7 +185,7 @@
                     if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0 && currentAccountState.debt === 0){
                         // El estudiante NO ha pagado el mes y NO está moroso
                         if(currentIntent.debt === 1){ // Intentando cobrarle la mora sin estar moroso
-                            error = 'No puedes pagar la diferencia mensualidad sin estar morodo en ' + msgTemplate
+                            error = 'No puedes pagar la diferencia mensualidad sin estar moroso en ' + msgTemplate
                             break
                         }
                     }
@@ -475,23 +475,25 @@
                 let file = data.capture.files[0];
 
                 reader.readAsDataURL(file);
-                reader.onloadend = () => {
-                    payData['image'] = reader.result;
+                reader.onloadend = async () => {                    
+                    var payData = {
+                        'bank': data.bank.value,
+                        'date': rateDate,
+                        'ref': data.ref.value,
+                        'document_letter': data.document_letter.value,
+                        'document_number': data.document_number.value,
+                        'price': price,
+                        'image': String(reader.result)
+                    }
+                    
+                    console.log(payData)
+    
+                    const response = await TryRegisterPayment(payData)
+                    if(response.status === true){
+                        document.location.href = '<?= $base_url ?>/views/panel.php?message=' + response.data.message
+                    }
                 };
 
-                var payData = {
-                    'bank': data.bank.value,
-                    'date': rateDate,
-                    'ref': data.ref.value,
-                    'document_letter': data.document_letter.value,
-                    'document_number': data.document_number.value,
-                    'price': price,
-                }
-
-                const response = await TryRegisterPayment(payData)
-                if(response.status === true){
-                    alert('Bien :D')
-                }
             }
         }
     }

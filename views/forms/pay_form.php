@@ -346,7 +346,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                     </div>
     
     
-                    <div class="row m-0 p-0 col-12 col-lg-5 my-3 justify-content-center align-items-center flex-column" id="pay-data-container">
+                    <div class="row m-0 p-0 col-12 col-lg-7 my-3 justify-content-center align-items-center flex-column" id="pay-data-container">
                         <!-- Mobile payment -->
                         <div class="row m-0 p-0 col-12 my-3 pay-collect-container d-none" id="mobile-payment-pay-data-container">
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
@@ -371,13 +371,13 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
     
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
                                 <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="mobile-payment-document-number">Cédula del emisor</label>
-                                <select class="col-lg-1 form-control" id="mobile-payment-document-letter">
+                                <select class="col-lg-2 form-control" id="mobile-payment-document-letter">
                                     <option value="">&nbsp;</option>
                                     <?php foreach($document_letters as $letter) { ?>
                                         <option value="<?= $letter ?>" <?= $letter === 'V' ? 'selected' : '' ?> ><?= $letter ?></option>
                                     <?php } ?>
                                 </select>
-                                <input value="2134925" class="col-11 col-lg-6 form-control" autocomplete="off" id="mobile-payment-document-number" placeholder="Cédula de quien pagó" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                                <input value="2134925" class="col-11 col-lg-5 form-control" autocomplete="off" id="mobile-payment-document-number" placeholder="Cédula de quien pagó" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
                             </div>  
         
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
@@ -426,13 +426,13 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
     
                             <div class="row col-12 m-0 p-0 align-items-center my-1">
                                 <label class="col-12 col-lg-5 text-right align-middle m-0 h6" for="transfer-document-number">Cédula del emisor</label>
-                                <select class="col-lg-1 form-control" id="transfer-document-letter">
+                                <select class="col-lg-2 form-control" id="transfer-document-letter">
                                     <option value="">&nbsp;</option>
                                     <?php foreach($document_letters as $letter) { ?>
                                         <option value="<?= $letter ?>" <?= $letter === 'V' ? 'selected' : '' ?> ><?= $letter ?></option>
                                     <?php } ?>
                                 </select>
-                                <input value="2134925" class="col-11 col-lg-6 form-control" autocomplete="off" id="transfer-document-number" placeholder="Cédula de quien pagó" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
+                                <input value="2134925" class="col-11 col-lg-5 form-control" autocomplete="off" id="transfer-document-number" placeholder="Cédula de quien pagó" type="text" onkeypress="return (event.charCode >= 48 && event.charCode <= 57)" required>
                             </div>  
         
                             <div class="row col-12 m-0 p-0 align-items-center my-1">

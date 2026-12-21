@@ -8,13 +8,6 @@ class BankAPIModel extends SQLModel
 
     public function __construct()
     {
-        parent::SetInfo(
-            'localhost',   // server
-            'root',        // username
-            '123456',      // password
-            'neocaja'      // database
-        );
-
         $this->credentials = $this->GetCredentials();
     }
 
@@ -36,22 +29,37 @@ class BankAPIModel extends SQLModel
         return $decryptedData;
     }
 
+    public function GetRandomTransactionId(){
+        $id = '';
+        for($i = 0; $i < 20; $i++){
+            $id .= rand(0, 9);
+        }
+        return $id;
+    }
+
+    /*
+        Los siguientes métodos reciben un array con las propiedades necesarias para realizar el llamado a la API a los respectivos bancos.
+        Una vez realizada la llamada, se procesa la información recibida y siempre se debe retornar un array con el siguiente formato.
+        'status' => true si el pago se encontró o false si no
+        'error' => Si el status resultó en false, escribir acá el motivo del error que será mostrado al usuario
+        'bank_transaction_id' => Si el status resultó en true, colocar acá algún id dado por el banco que permita identificar la transacción para guardarla en la base de datos
+    */
     ////////////////////////////////////////////   VENEZOLANO DE CRÉDITO   ////////////////////////////////////////////
     public function MobilePaymentExistsOnVenezolanoDeCredito($baseApiData){
-
+        return ['status' => true, 'bank_transaction_id' => $this->GetRandomTransactionId()];
     }
     
     public function TransferExistsOnVenezolanoDeCredito($baseApiData){
-
+        return ['status' => true, 'bank_transaction_id' => $this->GetRandomTransactionId()];
     }
     
     ////////////////////////////////////////////   MERCANTIL   ////////////////////////////////////////////
     public function MobilePaymentExistsOnMercantil($baseApiData){
-
+        return ['status' => true, 'bank_transaction_id' => $this->GetRandomTransactionId()];
     }
     
     public function TransferExistsOnMercantil($baseApiData){
-
+        return ['status' => true, 'bank_transaction_id' => $this->GetRandomTransactionId()];
     }
     
 }

@@ -8,8 +8,8 @@ class RemotePaymentsModel extends SQLModel
         CONCAT(accounts.surnames, ' ', accounts.names) as fullname,
         accounts.cedula_letter as account_cedula_letter,
         accounts.cedula as account_cedula,
-        accounts.account_id,
-        invoices.invoice_id,
+        accounts.id as account_id,
+        invoices.id as invoice_id,
         invoices.invoice_number,
         invoices.control_number,
         remote_payments.id,
@@ -68,7 +68,7 @@ class RemotePaymentsModel extends SQLModel
     }
 
     public function GetRemotePaymentByTransactionId($transaction_id, $bank){
-        $sql = $this->SELECT_TEMPLATE - " WHERE polymorph.iujo_bank = $bank AND mobile_payments.transaction_id = '$transaction_id' GROUP BY remote_payments.id";
+        $sql = $this->SELECT_TEMPLATE . " WHERE polymorph.iujo_bank = $bank AND remote_payments.bank_transaction_id = '$transaction_id' GROUP BY remote_payments.id";
         return parent::GetRow($sql);
     }
 

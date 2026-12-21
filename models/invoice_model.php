@@ -72,7 +72,7 @@ class InvoiceModel extends SQLModel
         $observation,
         $period_id
         )";
-
+        
         $created = parent::DoQuery($sql);
         if($created === true)
             $result = $this->GetInvoiceByControlNumber($control_number);
@@ -379,7 +379,8 @@ class InvoiceModel extends SQLModel
         INNER JOIN coin_history ON coin_history.id = ipm.coin
         INNER JOIN coins ON coins.id = coin_history.coin
         INNER JOIN payment_method_types ON payment_method_types.id = ipm.type
-        LEFT JOIN banks ON banks.id = ipm.bank
+        LEFT JOIN iujo_banks ON iujo_banks.id = ipm.bank
+        LEFT JOIN banks ON banks.id = iujo_banks.bank
         LEFT JOIN sale_points ON sale_points.id = ipm.sale_point
         WHERE
         ipm.invoice = $id";
@@ -541,7 +542,7 @@ class InvoiceModel extends SQLModel
                     $retard_date = "$currentYear-$lastMonth-" . intval($global_vars['Dia tope mora']);
                     $retard_date = new DateTime($retard_date, $timezone);
                     
-                    if($now > $retard_date){
+                    if($now >= $retard_date){
                         //echo 'Mes moroso: ' . $key . '<br>';
                         $result[$key]['debt'] = 1;
                     }
@@ -667,8 +668,10 @@ class InvoiceModel extends SQLModel
         ];
 
         foreach($accountState as $month => $value){
-            if(($value['paid'] === 0 || $value['acquitted'] === 0) && in_array($month, $finalMonths))
-                $cleanState[$month] = $value;
+            if($value['paid'] === 1 || $value['acquitted'] === 1 && in_array($month, $finalMonths))
+                continue; // Ignoramos los meses que haya pagado o esté absuelto
+
+            $cleanState[$month] = $value;
         }
         
         $real_today = new DateTime('now', $timezone);
@@ -677,12 +680,11 @@ class InvoiceModel extends SQLModel
         foreach($finalDates as $periodDate){
             $date = new DateTime($periodDate, $timezone);
 
-
             $month = intval($date->format('m'));
             $monthName = $this->month_translate[strval($month)];
 
             if(!isset($cleanState[$monthName]))
-                continue;           
+                continue;
 
             $monthValue = $cleanState[$monthName];
 
@@ -707,7 +709,7 @@ class InvoiceModel extends SQLModel
             $retard_date = $date->format('Y-m-') . intval($global_vars['Dia tope mora']);
             $retard_date = new DateTime($retard_date, $timezone);
             
-            if($real_today > $retard_date){
+            if($real_today >= $retard_date){
                 $retard_applies = true;
             }
 
