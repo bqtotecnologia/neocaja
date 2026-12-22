@@ -75,6 +75,16 @@ class RemotePaymentsModel extends SQLModel
         return parent::GetRow($sql);
     }
 
+    public function GetRemotePaymentsByDateRange($start_date, $end_date){
+        $sql = $this->SELECT_TEMPLATE . " WHERE invoices.created_at BETWEEN '$start_date' AND '$end_date' GROUP BY remote_payments.id ORDER BY invoices.created_at DESC";
+        return parent::GetRows($sql, true);
+    }
+
+    public function GetRemotePaymentsByPeriod($period){
+                $sql = $this->SELECT_TEMPLATE . " WHERE invoices.period = $period GROUP BY remote_payments.id ORDER BY invoices.created_at DESC";
+        return parent::GetRows($sql, true);
+    }
+
     public function GetRemotePaymentByTransactionId($transaction_id, $bank){
         $sql = $this->SELECT_TEMPLATE . " WHERE polymorph.iujo_bank = $bank AND remote_payments.bank_transaction_id = '$transaction_id' GROUP BY remote_payments.id";
         return parent::GetRow($sql);
@@ -143,7 +153,7 @@ class RemotePaymentsModel extends SQLModel
         return parent::DoQuery($sql);
     }    
 
-    public function GetPaymentsOfAccount($cedula, $cedula_letter){
+    public function GetRemotePaymentsOfAccount($cedula, $cedula_letter){
         $sql = $this->SELECT_TEMPLATE . " WHERE accounts.cedula = '$cedula' AND accounts.cedula_letter = '$cedula_letter' GROUP BY remote_payments.id ORDER BY invoices.created_at DESC";        
         return parent::GetRows($sql, true);
     }

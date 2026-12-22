@@ -11,30 +11,8 @@ if(!empty($_POST)){
 }
 
 include_once '../common/header.php';
+include_once '../../fields_config/date_range.php';
 include_once '../../utils/FormBuilder.php';
-
-$fields = [
-    [
-        'name' => 'start_date',
-        'display' => 'Fecha de inicio',
-        'id' => 'start_date',
-        'type' => 'date',
-        'placeholder' => '',
-        'size' => 6,
-        'required' => true,
-        'value' => empty($_POST) ? '' : $_POST['start_date']
-    ],
-    [
-        'name' => 'end_date',
-        'display' => 'Fecha de fin',
-        'id' => 'end_date',
-        'type' => 'date',
-        'placeholder' => '',
-        'size' => 6,
-        'required' => true,
-        'value' => empty($_POST) ? '' : $_POST['end_date']
-    ],
-];
 
 $formBuilder = new FormBuilder(
     '',    
@@ -42,7 +20,7 @@ $formBuilder = new FormBuilder(
     'Buscar bitácora por rango de fechas',
     'Buscar',
     '',
-    $fields,
+    $dateRangeFields,
     false
 );
 

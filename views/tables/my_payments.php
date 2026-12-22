@@ -7,8 +7,13 @@ include_once '../../utils/prettyCiphers.php';
 include '../../views/common/header.php';
 
 include_once '../../models/remote_payments_model.php';
+include_once '../../models/siacad_model.php';
+
 $payment_model = new RemotePaymentsModel();
-$payments = $payment_model->GetPaymentsOfAccount($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
+$siacad = new SiacadModel();
+
+$payments = $payment_model->GetRemotePaymentsOfAccount($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
+$periodDict = $siacad->GetperiodsAsDict(false);
 
 ?>
 

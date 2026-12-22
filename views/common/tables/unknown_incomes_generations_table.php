@@ -1,10 +1,10 @@
 <table class="table table-striped col-12 datatable-date-2">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
-            <th class="text-center">Nº</th>
-            <th class="text-center">Registros creados</th>
-            <th class="text-center">Fecha de creación</th>
-            <th class="text-center">Acción</th>
+            <th class="align-middle text-center">Nº</th>
+            <th class="align-middle text-center">Registros creados</th>
+            <th class="align-middle text-center">Fecha de creación</th>
+            <th class="align-middle text-center">Acción</th>
         </tr>
     </thead>
 

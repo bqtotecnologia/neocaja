@@ -59,7 +59,7 @@ class AccountModel extends SQLModel
     }
 
     public function GetStudents(){
-        $sql = $this->SELECT_TEMPLATE . " WHERE accounts.is_student = 1 ORDER BY accounts.names, accounts.surnames";
+        $sql = $this->SELECT_TEMPLATE . " WHERE accounts.is_student = 1 ORDER BY accounts.surnames, accounts.names";
         return parent::GetRows($sql, true);
     }
 

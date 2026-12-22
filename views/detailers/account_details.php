@@ -52,7 +52,8 @@ foreach($debtState['foc'] as $signature => $to_pay)
 
 $invoices = $invoice_model->GetInvoicesOfAccount($target_account['id']);
 $target_student = $siacad->GetEstudianteByCedula($target_account['cedula']);
-$payments = $payment_model->GetPaymentsOfAccount($target_student['cedula']);
+$payments = $payment_model->GetRemotePaymentsOfAccount($target_student['cedula']);
+$periodDict = $siacad->GetperiodsAsDict(false);
 
 $periods = $siacad->GetPeriodsOfStudent($target_student['cedula']);
 $currentPeriod = $periods[0];

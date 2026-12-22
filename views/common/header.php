@@ -106,22 +106,9 @@
 
                       <li><a><i class="fa fa-plane"></i> Pagos remotos <span class="fa fa-chevron-down"></span></a>
                         <ul class="nav child_menu">
-                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments.php?state=Por revisar">Por revisar</a></li>
-                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments.php?state=Conciliado">Conciliados</a></li>
-                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments.php?state=Facturado">Facturado</a></li>
-                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments.php?state=Rechazado">Rechazados</a></li>
-                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments_by_date.php">Por fecha</a></li>
-                        </ul>
-                      </li>
-
-                      <li><a><i class="fa fa-question"></i> Ingresos sin identificar <span class="fa fa-chevron-down"></span></a>
-                        <ul class="nav child_menu">
-                          <li><a href="<?= $base_url ?>/views/tables/search_unknown_income_generations.php">Generaciones</a></li>
-                          <li><a href="<?= $base_url ?>/views/tables/search_unknown_incomes_by_date.php">Buscar por fecha</a></li>
-                          <?php if(Auth::UserLevelIn(['Cajero', 'Super'])){ ?>
-                            <li><a href="<?= $base_url ?>/views/forms/import_unknown_incomes.php">Importar</a></li>
-                          <?php } ?>
-                          <li><a href="<?= $base_url ?>/views/tables/search_identified_incomes.php">Ingresos identificados</a></li>                          
+                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments_by_student.php">Por estudiante</a></li>
+                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments_by_date_range.php">Por rango de fechas</a></li>
+                          <li><a href="<?= $base_url ?>/views/tables/search_remote_payments_by_period.php">Por periodo</a></li>
                         </ul>
                       </li>
 

@@ -31,9 +31,9 @@ $coins = $coin_model->GetNotUpdatedCoins(false);
                         <table class="table table-striped table-bordered mb-5" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th class="text-center">Nombre</th>
-                                    <th class="text-center">Tasa más reciente</th>
-                                    <th class="text-center">Fecha de la tasa</th>
+                                    <th class="align-middle text-center">Nombre</th>
+                                    <th class="align-middle text-center">Tasa más reciente</th>
+                                    <th class="align-middle text-center">Fecha de la tasa</th>
                                 </tr>
                             </thead>
         

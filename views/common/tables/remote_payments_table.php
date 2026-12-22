@@ -1,18 +1,18 @@
-<!-- table table-striped col-12 -->
-<!-- class="bg-theme text-white fw-bold h6" -->
-<table class="table table-striped col-12 datatable-date-4-datetime-7">
+<?php // Se requiere la variable $periodDict sacada de $siacad->GetperiodsAsDict(false) ?>
+<table class="table table-striped col-12 datatable-date-5-datetime-8">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
-            <th class="text-center">Nº</th>
-            <th class="text-center">Cédula</th>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Referencia</th>
-            <th class="text-center">Fecha del pago</th>
-            <th class="text-center">Método de pago</th>
-            <th class="text-center">Monto (Bs.)</th>
-            <th class="text-center">Fecha de registro</th>
-            <th class="text-center">Estado</th>
-            <th class="text-center">Ver</th>
+            <th class="align-middle text-center">Nº</th>
+            <th class="align-middle text-center">Cédula</th>
+            <th class="align-middle text-center">Nombre</th>
+            <th class="align-middle text-center">Periodo</th>
+            <th class="align-middle text-center">Referencia</th>
+            <th class="align-middle text-center">Fecha del pago</th>
+            <th class="align-middle text-center">Método de pago</th>
+            <th class="align-middle text-center">Monto (Bs.)</th>
+            <th class="align-middle text-center">Fecha de registro</th>
+            <th class="align-middle text-center">Estado</th>
+            <th class="align-middle text-center">Ver</th>
         </tr>
     </thead>
 
@@ -25,6 +25,7 @@
                 <td class="align-middle text-center"><?php echo $count; $count++; ?></td>
                 <td class="align-middle text-center"><?= $payment['account_cedula_letter'] . '-' . $payment['account_cedula'] ?></td>
                 <td class="align-middle text-center"><?= $payment['fullname'] ?></td>
+                <td class="align-middle text-center"><?= $periodDict[$payment['period']]['nombreperiodo'] ?></td>
                 <td class="align-middle text-center">Ref-<?= $payment['ref'] ?></td>
                 <td class="align-middle text-center"><?= date('Y-m-d', strtotime($payment['created_at'])) ?></td>
                 <td class="align-middle text-center">

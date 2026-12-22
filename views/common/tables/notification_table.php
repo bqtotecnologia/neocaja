@@ -1,9 +1,9 @@
 <table class="table table-striped col-12 datatable-date-2">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
-            <th class="text-center">Nº</th>
-            <th class="text-center">Mensaje</th>
-            <th class="text-center">Fecha</th>
+            <th class="align-middle text-center">Nº</th>
+            <th class="align-middle text-center">Mensaje</th>
+            <th class="align-middle text-center">Fecha</th>
         </tr>
     </thead>
 

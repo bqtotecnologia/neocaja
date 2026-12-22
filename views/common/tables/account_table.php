@@ -2,13 +2,13 @@
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center" style="padding-right:15px !important;">Nº</th>
-            <th class="text-center">Letra de cédula</th>
-            <th class="text-center">Cédula</th>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Es estudiante</th>
-            <th class="text-center">Beca</th>
-            <th class="text-center">Empresa</th>
-            <th class="text-center">Acción</th>
+            <th class="align-middle text-center">Letra de cédula</th>
+            <th class="align-middle text-center">Cédula</th>
+            <th class="align-middle text-center">Nombre</th>
+            <th class="align-middle text-center">Es estudiante</th>
+            <th class="align-middle text-center">Beca</th>
+            <th class="align-middle text-center">Empresa</th>
+            <th class="align-middle text-center">Acción</th>
         </tr>
     </thead>
 

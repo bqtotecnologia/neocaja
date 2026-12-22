@@ -1,10 +1,10 @@
 <table class="table table-striped col-12 datatable-date-3">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
-            <th class="text-center">Nº</th>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Tasa (Bs)</th>
-            <th class="text-center">Fecha de la tasa</th>
+            <th class="align-middle text-center">Nº</th>
+            <th class="align-middle text-center">Nombre</th>
+            <th class="align-middle text-center">Tasa (Bs)</th>
+            <th class="align-middle text-center">Fecha de la tasa</th>
         </tr>
     </thead>
 

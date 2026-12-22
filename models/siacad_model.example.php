@@ -97,7 +97,7 @@ class SiacadModel extends PGSQLModel
      * Retorna los periodos en un array asociativo, si $nameDict los retorna como 'nombreperiodo' => periodo, sino 'idperiodo' => periodo
      */
     public function GetperiodsAsDict($nameDict = true){
-        $sql = "SELECT * FROM periodos";
+        $sql = "SELECT * FROM periodos WHERE nombreperiodo LIKE '%-%' order by ordenperiodo DESC";
         $periods = parent::GetRows($sql);
         $result = [];
 

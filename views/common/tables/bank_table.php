@@ -2,13 +2,13 @@
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center" style="padding-right:15px !important;">Nº</th>
-            <th class="text-center">Banco</th>
-            <th class="text-center">Código</th>
-            <th class="text-center">Número de cuenta</th>
-            <th class="text-center">Fecha de creación</th>
-            <th class="text-center">Activo</th>
+            <th class="align-middle text-center">Banco</th>
+            <th class="align-middle text-center">Código</th>
+            <th class="align-middle text-center">Número de cuenta</th>
+            <th class="align-middle text-center">Fecha de creación</th>
+            <th class="align-middle text-center">Activo</th>
             <?php if($_SESSION['neocaja_rol'] !== 'SENIAT') { ?>
-                <th class="text-center">Acción</th>
+                <th class="align-middle text-center">Acción</th>
             <?php } ?>
         </tr>
     </thead>

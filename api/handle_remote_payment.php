@@ -698,6 +698,9 @@ if($error === ''){
 
 if($error === ''){
     $invoice_model->UpdateInvoiceNumbers();
+    $action = 'El estudiante ' . $target_account['names'] . ' ' . $target_account['surnames'];
+    $action .= ' de cédula ' . $target_account['cedula_letter'] . '-' . $target_account['cedula'] . ' registró un pago remoto. Número de factura: ' . $target_invoice['id'];
+    $invoice_model->CreateBinnacle('NULL', $action);
     $response = [
         'status' => true,
         'data' => ['message' => 'Pago remoto registrado exitosamente']

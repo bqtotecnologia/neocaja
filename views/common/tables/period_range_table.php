@@ -2,11 +2,11 @@
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center" style="padding-right:15px !important;">Nº</th>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Desde</th>
-            <th class="text-center">Hasta</th>
-            <th class="text-center">Nuevo ingreso paga el mes anterior</th>
-            <th class="text-center">Acción</th>
+            <th class="align-middle text-center">Nombre</th>
+            <th class="align-middle text-center">Desde</th>
+            <th class="align-middle text-center">Hasta</th>
+            <th class="align-middle text-center">Nuevo ingreso paga el mes anterior</th>
+            <th class="align-middle text-center">Acción</th>
         </tr>
     </thead>
 

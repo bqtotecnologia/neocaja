@@ -2,12 +2,12 @@
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
             <th class="text-center" style="padding-right:15px !important;">Nº</th>
-            <th class="text-center">Cédula</th>
-            <th class="text-center">Nombre</th>
-            <th class="text-center">Periodo</th>
-            <th class="text-center">Motivo</th>
-            <th class="text-center">Última actualización</th>
-            <th class="text-center">Acción</th>
+            <th class="align-middle text-center">Cédula</th>
+            <th class="align-middle text-center">Nombre</th>
+            <th class="align-middle text-center">Periodo</th>
+            <th class="align-middle text-center">Motivo</th>
+            <th class="align-middle text-center">Última actualización</th>
+            <th class="align-middle text-center">Acción</th>
         </tr>
     </thead>
 
