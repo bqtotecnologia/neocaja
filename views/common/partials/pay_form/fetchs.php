@@ -34,6 +34,7 @@
             dataToSend['payment_method'] = transferSelected
         }
 
+        console.log(dataToSend)
         var fetchConfig = {
             method: 'POST', 
             headers: {

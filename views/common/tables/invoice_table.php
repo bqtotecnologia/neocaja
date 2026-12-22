@@ -1,16 +1,16 @@
 <table class="table table-striped col-12 datatable-date-5-datetime-8">
     <thead class="bg-theme text-white fw-bold h6">
         <tr>
-            <th class="text-center">Nº</th>
-            <th class="text-center">Nº Factura</th>
-            <th class="text-center">Nº Control</th>
-            <th class="text-center">Cliente</th>
-            <th class="text-center">Cédula</th>
-            <th class="text-center">Fecha</th>
-            <th class="text-center">Estado</th>
-            <th class="text-center">Observación</th>
-            <th class="text-center">Fecha de creación</th>
-            <th class="text-center">Acción</th>
+            <th class="align-middle text-center">Nº</th>
+            <th class="align-middle text-center">Nº Factura</th>
+            <th class="align-middle text-center">Nº Control</th>
+            <th class="align-middle text-center">Cliente</th>
+            <th class="align-middle text-center">Cédula</th>
+            <th class="align-middle text-center">Fecha</th>
+            <th class="align-middle text-center">Estado</th>
+            <th class="align-middle text-center">Observación</th>
+            <th class="align-middle text-center">Fecha de creación</th>
+            <th class="align-middle text-center">Acción</th>
         </tr>
     </thead>
 

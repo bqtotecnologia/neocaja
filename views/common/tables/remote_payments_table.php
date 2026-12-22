@@ -7,7 +7,7 @@
             <th class="text-center">Cédula</th>
             <th class="text-center">Nombre</th>
             <th class="text-center">Referencia</th>
-            <th class="text-center">Fecha</th>
+            <th class="text-center">Fecha del pago</th>
             <th class="text-center">Método de pago</th>
             <th class="text-center">Monto (Bs.)</th>
             <th class="text-center">Fecha de registro</th>
@@ -23,10 +23,10 @@
         <?php foreach($payments as $payment) {  ?>
             <tr class="h6">
                 <td class="align-middle text-center"><?php echo $count; $count++; ?></td>
-                <td class="align-middle text-center"><?= $payment['cedula'] ?></td>
+                <td class="align-middle text-center"><?= $payment['account_cedula_letter'] . '-' . $payment['account_cedula'] ?></td>
                 <td class="align-middle text-center"><?= $payment['fullname'] ?></td>
-                <td class="align-middle text-center"><?= $payment['ref'] ?></td>
-                <td class="align-middle text-center"><?= $payment['date'] ?></td>
+                <td class="align-middle text-center">Ref-<?= $payment['ref'] ?></td>
+                <td class="align-middle text-center"><?= date('Y-m-d', strtotime($payment['created_at'])) ?></td>
                 <td class="align-middle text-center">
                     <?php
                      if($payment['payment_method_type'] === 'mobile_payment')
@@ -34,10 +34,13 @@
                     else if($payment['payment_method_type'] === 'transfer')
                         echo 'Transferencia';
                      ?>
+                     <?=  $payment['bank_name'] ?>
                 </td>
-                <td class="align-middle text-center"><?= GetPrettyCiphers($payment['price']) ?></td>
+                <td class="align-middle text-center"><?= GetPrettyCiphers($payment['bs_price']) ?></td>
                 <td class="align-middle text-center"><?= $payment['created_at'] ?></td>
-                <td class="align-middle text-center fw-bold <?= $payment['state'] ?>"><?= $payment['state'] ?></td>
+                <td class="align-middle text-center fw-bold  text-<?= $payment['invoice_state'] === 'Activa' ? 'success' : 'danger' ?>">
+                    <?= $payment['invoice_state'] ?>
+                </td>
                 <td class="align-middle">
                     <div class="d-flex justify-content-around align-items-center">
                         <div class="col px-1 text-center">
@@ -46,7 +49,7 @@
                                     $url = $base_url . '/views/forms/update_remote_payment.php'; 
                                 }  
                                 else{
-                                    $url = $base_url . '/views/detailers/payment_details.php'; 
+                                    $url = $base_url . '/views/detailers/remote_payment_details.php'; 
                                 }
                             ?>
                             <a href="<?= $url ?>?id=<?= $payment['id'] ?>" class="btn btn-success" title="Ver">
@@ -55,7 +58,7 @@
                         </div>
 
                         <div class="col px-1 text-center">
-                            <button class="btn btn-info" title="Ver comprobante de pago" onclick="ZoomInImage('<?= $base_url ?>/images/payments_captures/<?= $payment['capture'] ?>')">
+                            <button class="btn btn-info" title="Ver comprobante de pago" onclick="ZoomInImage('<?= $base_url ?>/images/payment_captures/<?= $payment['capture'] ?>')">
                                 <i class="fa fa-image"></i>
                             </button>
                         </div>

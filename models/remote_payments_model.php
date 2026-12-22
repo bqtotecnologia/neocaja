@@ -12,6 +12,10 @@ class RemotePaymentsModel extends SQLModel
         invoices.id as invoice_id,
         invoices.invoice_number,
         invoices.control_number,
+        invoices.created_at,
+        invoices.period,
+        invoices.invoice_state,
+        invoices.rate_date,
         remote_payments.id,
         remote_payments.payment_method_type,
         remote_payments.payment_method,
@@ -23,11 +27,15 @@ class RemotePaymentsModel extends SQLModel
         polymorph.iujo_bank,
         polymorph.bank_id,
         polymorph.bank_name,
-        polymorph.bank_code
+        polymorph.bank_code,
+        SUM(invoice_payment_method.price) * coin_history.price as bs_price
         FROM
         remote_payments
-        INNER JOIN invoices ON invoices.id = remote_payments.invoice
-        INNER JOIN accounts ON accounts.id = invoices.account
+        INNER JOIN invoices ON (invoices.id = remote_payments.invoice AND invoices.invoice_state = 'Activa')
+        INNER JOIN invoice_payment_method ON invoice_payment_method.invoice = invoices.id
+        INNER JOIN coin_history ON coin_history.id = invoice_payment_method.coin
+        INNER JOIN account_history ON account_history.id = invoices.account
+        INNER JOIN accounts ON accounts.id = account_history.account
         INNER JOIN 
         (
             SELECT             
@@ -135,8 +143,8 @@ class RemotePaymentsModel extends SQLModel
         return parent::DoQuery($sql);
     }    
 
-    public function GetPaymentsOfAccount($cedula){
-        $sql = $this->SELECT_TEMPLATE . " WHERE polymorph.cedula = '$cedula' GROUP BY remote_payments.id ORDER BY remote_payments.created_at DESC";        
+    public function GetPaymentsOfAccount($cedula, $cedula_letter){
+        $sql = $this->SELECT_TEMPLATE . " WHERE accounts.cedula = '$cedula' AND accounts.cedula_letter = '$cedula_letter' GROUP BY remote_payments.id ORDER BY invoices.created_at DESC";        
         return parent::GetRows($sql, true);
     }
 

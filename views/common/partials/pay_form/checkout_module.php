@@ -135,7 +135,7 @@
 
                     if(studentIntents[period.name].months[month] === undefined){ // El mes no se encuentra entre los conceptos
                         // El estudiante no ha pagado el primer mes pagable
-                        if(currentAccountState.paid === 0 || currentAccountState.acquitted === 0){
+                        if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0){
                             previousMonthWasFullPaid = false
                             manteinMonthSucession = false
                             previousPeriodWasPaid = false
@@ -169,7 +169,7 @@
                         }
                     }
 
-                    if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0 && currentAccountState.debt === 1){
+                    if(currentAccountState.paid === 0 && currentAccountState.acquitted === 0 && currentAccountState.debt_paid === 0 && currentAccountState.debt === 1){
                         // El estudiante NO ha pagado el mes y está moroso
                         if((currentIntent.paid === 1 || currentIntent.remaining === 1) && currentIntent.debt === 0){ // Intentando pagar el mes sin haber pagado la mora
                             error = 'Antes de pagar una mensualidad, debe pagar la Diferencia Mensualidad de ' + msgTemplate
@@ -207,7 +207,7 @@
                     }
 
                     // Si llega hasta acá es que todas las validaciones de conceptos están bien
-                    if(currentIntent.paid === 0 && currentIntent.remaining === 0 && currentIntent.acquitted === 0){
+                    if(currentIntent.paid === 0 && currentIntent.remaining === 0){
                         // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
                         previousMonthWasFullPaid = false
                         previousPeriodWasPaid = false
@@ -263,7 +263,7 @@
         message += "Banco: <strong>" + bank + "</strong> <br>"
         message += "Cédula: <strong>" + data.document_letter.value + '-' + data.document_number.value + "</strong> <br>"
         message += "Número de referencia: <strong>" + data.ref.value + "</strong> <br>"
-        message += "Monto: <strong>" + GetPrettyCiphers(data.price.value) + "</strong> <br>"
+        message += "Monto: <strong>" + GetPrettyCiphers(data.price.value.replaceAll('.', '').replaceAll(',', '.')) + "</strong> <br>"
         
         var response = await Swal.fire({
             title: "Confirmación",
@@ -471,6 +471,7 @@
             var confirm = null
             confirm = await ConfirmRegisterPayment(data)
             if(confirm){
+                ToggleLoadingIcon()
                 let reader = new FileReader();
                 let file = data.capture.files[0];
 
@@ -486,12 +487,11 @@
                         'image': String(reader.result)
                     }
                     
-                    console.log(payData)
-    
-                    const response = await TryRegisterPayment(payData)
-                    if(response.status === true){
+                    const response = await TryRegisterPayment(payData)                    
+                    if(response.status === true)
                         document.location.href = '<?= $base_url ?>/views/panel.php?message=' + response.data.message
-                    }
+                    else
+                        ToggleLoadingIcon()
                 };
 
             }

@@ -119,7 +119,8 @@ if($error === ''){
             continue;
         }
 
-        if($studentProduct['id'] === intval($focProduct['history_id'])){                    
+        if($studentProduct['id'] === intval($focProduct['history_id'])){
+            // Es un FOC                    
             if(round(floatval($focProduct['price']), 2) !== round($studentProduct['price'], 2)){
                 $studentBsValue = $studentProduct['price'] * $usdValue;
                 $realBsValue = ($focProduct['price']) * $usdValue;
@@ -131,25 +132,32 @@ if($error === ''){
             continue;
         }
 
-
+        
         foreach($availableProducts as $realProduct){
-            if(
-                $studentProduct['id'] === intval($realProduct['id'])
-                &&
-                $studentProduct['period'] === $realProduct['period']
-                &&
-                $product_model->month_translate[strval($studentProduct['month'])] === $realProduct['month']
-            ){
+            if($studentProduct['id'] === intval($realProduct['id'])){
+                if(intval($studentProduct['simple']) === 1){
+                    // Un producto que no es mensualidad
+                    $targetPrice = round(floatval($realProduct['price']), 2);
+                }
+                else{
+                    // Es una mensualidad
+                    if(
+                        $studentProduct['period'] === $realProduct['period']
+                        &&
+                        $product_model->month_translate[strval($studentProduct['month'])] === $realProduct['month']
+                    ){
+                        $targetPrice = round(floatval($realProduct['price']), 2);                        
+                    }
+                }
 
-
-                if(round(floatval($realProduct['price']),2 ) !== round($studentProduct['price'], 2)){
+                if($targetPrice !== round($studentProduct['price'], 2)){
                     $studentBsValue = $studentProduct['price'] * $usdValue;
                     $realBsValue = ($realProduct['price']) * $usdValue;
                     $error = 'Se ha recibido un monto alterado para el producto ' . $studentProduct['name'] . ' (' . $studentBsValue. ') cuando en realidad debería ser: ' . $realBsValue;
                     break;
                 }
-            }
-        }
+            }            
+        }        
     
         if($error !== '')
             break;
@@ -165,7 +173,15 @@ if($error === ''){
 
 if($error === ''){       
     $bsFinalPrice = round($productsFinalPrice * $usdValue, 2);
-    if($bsFinalPrice !== round(floatval($payData['price']), 2))
+    $bsStudentPrice = round(floatval($payData['price']), 2);
+
+    if(
+        (
+        ($bsFinalPrice - 0.01) <= $bsStudentPrice
+        &&
+        ($bsFinalPrice + 0.01) >= $bsStudentPrice
+        ) === false
+    )
         $error = 'El monto del pago (' . $payData['price'] . ') y el monto de los productos (' . $bsFinalPrice . ') no coinciden';
 }
 
@@ -341,7 +357,6 @@ if($error === ''){
 
             $previousMonthWasFullPaid = true;
             $manteinMonthSucession = true;
-            
 
             foreach($accountStates[$period['nombreperiodo']] as $month => $currentAccountState){
                 $currentAccountState = $accountStates[$period['nombreperiodo']][$month];
@@ -374,6 +389,7 @@ if($error === ''){
                         break;
                     }
                 }
+               
 
                 if($currentAccountState['paid'] === 1 || $currentAccountState['acquitted'] === 1){
                     if($currentIntent['paid'] === 1 || $currentIntent['debt'] === 1 || $currentIntent['partial'] === 1 || $currentIntent['remaining'] === 1){
@@ -383,7 +399,7 @@ if($error === ''){
                     }
                 }
 
-                if($currentAccountState['paid'] === 0 && $currentAccountState['acquitted'] === 0 && $currentAccountState['debt'] === 1){
+                if($currentAccountState['paid'] === 0 && $currentAccountState['acquitted'] === 0 && $currentAccountState['debt_paid'] === 0 && $currentAccountState['debt'] === 1){
                     // El estudiante NO ha pagado el mes y está moroso
                     if(($currentIntent['paid'] === 1 || $currentIntent['remaining'] === 1) && $currentIntent['debt'] === 0){ // Intentando pagar el mes sin haber pagado la mora
                         $error = 'Antes de pagar una mensualidad, debe pagar la Diferencia Mensualidad de ' . $msgTemplate;
@@ -421,11 +437,12 @@ if($error === ''){
                 }
 
                 // Si llega hasta acá es que todas las validaciones de conceptos están bien
-                if($currentIntent['paid'] === 0 && $currentIntent['remaining'] === 0 && $currentIntent['acquitteed'] === 0){
+                if($currentIntent['paid'] === 0 && $currentIntent['remaining'] === 0){
                     // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
                     $previousMonthWasFullPaid = false;
                     $previousPeriodWasPaid = false;
                 }
+                
             }
 
             if($error !== '')
@@ -582,13 +599,16 @@ if($error === ''){
     foreach($post['products'] as $product){
         $to_add = [
             'history_id' => $product['id'],
-            'price' => round(floatval($product['price']), 2),
+            'price' => round(floatval($product['price']), 4),
             'month' => 'NULL',
-            'period' => $periodsDict[$product['period']]['idperiodo'],
+            'period' => 'NULL'
         ];       
 
         if(isset($product['month']))
             $to_add['month'] = $product['month'];
+
+        if(isset($product['period']))
+            $to_add['period'] = $periodsDict[$product['period']]['idperiodo'];
 
         array_push($concepts, $to_add);
     }
@@ -670,7 +690,11 @@ if($error === ''){
     ];
 
     $created = $remote_payment_model->CreateRemotePayment($data);
+    if($created === false)
+        $error = 'Ocurrió un error al crear el pago remoto';
 }
+
+
 
 if($error === ''){
     $invoice_model->UpdateInvoiceNumbers();
@@ -689,3 +713,4 @@ if($error === ''){
 $json_data = json_encode($response, JSON_UNESCAPED_UNICODE); // Para que acepte las tildes
 header('Content-Type: application/json');
 echo $json_data;
+exit;

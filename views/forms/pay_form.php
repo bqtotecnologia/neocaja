@@ -459,6 +459,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                     </div>
 
                     <div class="row col-12 m-0 p-0 align-items-center mt-5 d-none" id="register-payment-container">
+                        <?php include_once '../common/partials/loading_icon.php' ?>
                         <button type="button" class="btn btn-success m-0 mx-auto" onclick="RegisterPayment()">
                             Confirmar
                         </button>

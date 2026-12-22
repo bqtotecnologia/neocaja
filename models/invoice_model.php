@@ -16,11 +16,13 @@ class InvoiceModel extends SQLModel
         invoices.rate_date,
         CONCAT(accounts.names, ' ', accounts.surnames) as account_fullname,
         accounts.cedula,
-        accounts.id as account_id
+        accounts.id as account_id,
+        remote_payments.id as remote_payment_id
         FROM
         invoices
         INNER JOIN account_history ON account_history.id = invoices.account 
         INNER JOIN accounts ON accounts.id = account_history.account 
+        LEFT JOIN remote_payments ON remote_payments.invoice = invoices.id
     ";
 
     public $CREDIT_NOTE_INVOICE_TEMPLATE = "SELECT
@@ -479,6 +481,7 @@ class InvoiceModel extends SQLModel
                 'concepts' => [],
                 'paid' => 0,
                 'debt' => 0,
+                'debt_paid' => 0,
                 'partial' => 0,
                 'acquitted' => 0
             ];
@@ -519,9 +522,11 @@ class InvoiceModel extends SQLModel
             }
 
             $may_retard = false;
-            if(array_key_exists('Diferencia Mensualidad', $value['concepts']))
+            if(array_key_exists('Diferencia Mensualidad', $value['concepts'])){
                 // Pagó la mora, lo que implica que estuvo moroso
                 $result[$key]['debt'] = 1;
+                $result[$key]['debt_paid'] = 1;
+            }
             else{
                 if($scholarshipped){
                     if(intval($global_vars['Becados pagan mora']) === 1)

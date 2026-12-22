@@ -126,6 +126,9 @@
         if(product.real_name.includes('FOC-'))
             product.real_name = 'FOC'
 
+        if(product.period === '')
+            product.period = undefined
+
         i++
         productList.push(product)
 
@@ -144,6 +147,7 @@
             var state = {
                 'paid': parseInt('<?= $state['paid'] ?>'),
                 'debt': parseInt('<?= $state['debt'] ?>'),
+                'debt_paid': parseInt('<?= $state['debt_paid'] ?>'),
                 'partial': parseInt('<?= $state['partial'] ?>'),
                 'acquitted': parseInt('<?= $state['acquitted'] ?>')
             }

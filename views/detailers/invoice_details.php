@@ -87,8 +87,8 @@ include '../../views/common/header.php';
     <div class="col-12 row justify-content-center px-4">
         <section class="col-12 row justify-content-center h6 bg-white py-3" style="border: 1px solid #d6d6d6ff !important">
             <div class="row col-6 justify-content-center align-self-start">
-                <div class="row col-10 justify-content-start align-items-start">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-start">
+                    <label class="fw-bold m-0 mx-2">
                         Cliente:
                     </label>
                     <span class="">
@@ -96,8 +96,8 @@ include '../../views/common/header.php';
                     </span>
                 </div>
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Cédula:
                     </label>
                     <span class="">
@@ -105,8 +105,8 @@ include '../../views/common/header.php';
                     </span>
                 </div>
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Beca:
                     </label>
                     <?php if($target_account['scholarship'] !== NULL && $target_account['scholarship_coverage'] !== NULL) { ?>
@@ -121,8 +121,8 @@ include '../../views/common/header.php';
                 </div>
 
                 <?php if($target_account['company'] !== null) { ?>
-                    <div class="row col-10 justify-content-start align-items-middle">
-                        <label class="fw-bold mx-2">
+                    <div class="row col-10 py-1 justify-content-start align-items-middle">
+                        <label class="fw-bold m-0 mx-2">
                             Empresa:
                         </label>
                         <span class="text-info fw-bold">
@@ -130,8 +130,8 @@ include '../../views/common/header.php';
                         </span>
                     </div> 
                     
-                    <div class="row col-10 justify-content-start align-items-middle">
-                        <label class="fw-bold mx-2">
+                    <div class="row col-10 py-1 justify-content-start align-items-middle">
+                        <label class="fw-bold m-0 mx-2">
                             RIF:
                         </label>
                         <span class="text-info fw-bold">
@@ -140,22 +140,21 @@ include '../../views/common/header.php';
                     </div> 
                 <?php } ?>
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Observación:
                     </label>
                     <span class="">
                         <?= $target_invoice['observation'] ?>
                     </span>
                 </div>
-
                 
             </div>
 
             <div class="row col-6 justify-content-center align-self-start">
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Número de factura:
                     </label>
                     <span class="">
@@ -163,8 +162,8 @@ include '../../views/common/header.php';
                     </span>
                 </div>
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Número de control:
                     </label>
                     <span class="">
@@ -172,17 +171,35 @@ include '../../views/common/header.php';
                     </span>
                 </div>
                 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
-                        Fecha de emisión:
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
+                        Fecha de la factura:
                     </label>
                     <span class="">
-                        <?= date('d/m/Y', strtotime($target_invoice['created_at'])) ?>
+                        <?= date('d/m/Y', strtotime($target_invoice['rate_date'])) ?>
                     </span>
                 </div>
 
-                <div class="row col-10 justify-content-start align-items-middle">
-                    <label class="fw-bold mx-2">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
+                        Tasa:
+                    </label>
+                    <span class="">
+                        <?= $coinValues['Dólar'] ?>
+                    </span>
+                </div>
+
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
+                        Fecha de registro:
+                    </label>
+                    <span class="">
+                        <?= date('d/m/Y H:i:s', strtotime($target_invoice['created_at'])) ?>
+                    </span>
+                </div>
+
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2">
                         Periodo:
                     </label>
                     <span class="">
@@ -190,11 +207,11 @@ include '../../views/common/header.php';
                     </span>
                 </div>
 
-                <div class="row col-10 justify-content-start align-items-middle mt-3">
-                    <label class="fw-bold mx-2 mb-0 align-middle">
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2 mb-0 align-middle">
                         Estado:
                     </label>
-                    <span class="fw-bold align-middle text-<?= $target_invoice['invoice_state'] === 'Activa' ? 'success' : 'danger' ?>">
+                    <span class="fw-bold m-0 align-middle text-<?= $target_invoice['invoice_state'] === 'Activa' ? 'success' : 'danger' ?>">
                         <?= $target_invoice['invoice_state'] ?>
                         <?php if($target_invoice['invoice_state'] === 'Reversada') { ?>
                             <a href="<?= $base_url ?>/views/exports/export_invoice_as_pdf.php?id=<?= $target_invoice['id'] ?>&credit_note=1" target="_blank" class="mx-2 text-decoration-underline" title="<?= $target_credit_note['credit_note_reason'] ?>">
@@ -204,9 +221,29 @@ include '../../views/common/header.php';
                     </span>
                 </div>
 
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <label class="fw-bold m-0 mx-2 mb-0 align-content-center">
+                        Método de facturación:
+                    </label>
+                    <?php if($target_invoice['remote_payment_id'] === null) { ?>
+                        <span class="">
+                            Manual
+                        </span>
+                    <?php } else { ?>
+                        <span class="m-0 align-middle">
+                            Pago remoto
+                            <a class="p-2 fw-bold" href="<?= $base_url ?>/views/detailers/remote_payment_details.php?id=<?= $target_invoice['remote_payment_id'] ?>">
+                                <button class="m-0 btn btn-info">
+                                    Ver pago remoto
+                                </button>   
+                            </a>
+                        </span>
+                    <?php } ?>                       
+                </div>
+
                 <?php if($target_invoice['invoice_state'] === 'Anulada') { ?>
-                    <div class="row col-10 justify-content-start align-items-middle">
-                        <label class="fw-bold mx-2 mb-0 align-middle">
+                    <div class="row col-10 py-1 justify-content-start align-items-middle">
+                        <label class="fw-bold m-0 mx-2 mb-0 align-middle">
                             Motivo de anulación:
                         </label>
                         <span class="align-middle">
@@ -216,8 +253,8 @@ include '../../views/common/header.php';
                 <?php } ?>
 
                 <?php if($target_invoice['invoice_state'] === 'Reversada') { ?>
-                    <div class="row col-10 justify-content-start align-items-middle">
-                        <label class="fw-bold mx-2 mb-0 align-middle">
+                    <div class="row col-10 py-1 justify-content-start align-items-middle">
+                        <label class="fw-bold m-0 mx-2 mb-0 align-middle">
                             Motivo de reverso:
                         </label>
                         <span class="align-middle">
@@ -242,7 +279,6 @@ include '../../views/common/header.php';
                                 <th>Mes</th>
                                 <th>Periodo</th>
                                 <th>Monto ($)</th>
-                                <th>Tasa</th>
                                 <th>Subtotal</th>
                                 <th>Total</th>
                             </tr>
@@ -264,15 +300,20 @@ include '../../views/common/header.php';
                                             <?= $month_translate[$concept['month']] ?>
                                         <?php } ?>
                                     </td>
-                                    <td class="text-right"><?= $periods[$concept['period']]['nombreperiodo'] ?></td>
-                                    <td class="text-right"><?= $concept['price'] ?></td>
-                                    <td class="text-right"><?= $coinValues['Dólar'] ?></td>
+                                    <td>
+                                        <?php if($concept['period'] === null) { ?>
+                                            <i class="fa fa-close text-danger"></i>
+                                        <?php } else { ?>
+                                            <?= $periods[$concept['period']]['nombreperiodo'] ?>
+                                        <?php } ?>
+                                    </td>
+                                    <td class="text-right"><?= GetPrettyCiphers($concept['price']) ?></td>
                                     <td class="text-right"><?= GetPrettyCiphers($subtotal) ?></td>
                                     <td class="text-right">Bs. <?= GetPrettyCiphers(round($total, 2)) ?></td>
                                 </tr>
                             <?php } ?>
                             <tr class="fw-bold text-right h5">
-                                <td colspan="6">Total:</td>
+                                <td colspan="5">Total:</td>
                                 <td>Bs. <?= GetPrettyCiphers(round($products_total, 2)) ?></td>
                             </tr>
                         </tbody>

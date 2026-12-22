@@ -8,7 +8,7 @@ include '../../views/common/header.php';
 
 include_once '../../models/remote_payments_model.php';
 $payment_model = new RemotePaymentsModel();
-$payments = $payment_model->GetPaymentsOfAccount($_SESSION['neocaja_cedula']);
+$payments = $payment_model->GetPaymentsOfAccount($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
 
 ?>
 
