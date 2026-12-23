@@ -107,6 +107,23 @@
         }
         invoiceDebtCol.appendChild(debtSymbol)
 
+        // Debt paid column
+        var invoiceDebtPaidCol = document.createElement('td')
+        AddBorderToTD(invoiceDebtPaidCol)
+        AddInvoiceClassToTD(invoiceDebtPaidCol)
+        var debtPaidSymbol = document.createElement('i')
+        debtPaidSymbol.classList.add('fa')
+
+        if(invoice.debt_paid === 1){
+            debtPaidSymbol.classList.add('fa-check')
+            debtPaidSymbol.classList.add('text-success')
+        }
+        else{
+            debtPaidSymbol.classList.add('fa-close')
+            debtPaidSymbol.classList.add('text-danger')
+        }
+        invoiceDebtPaidCol.appendChild(debtPaidSymbol)
+
         // Partial column
         var invoicePartialCol = document.createElement('td')
         AddBorderToTD(invoicePartialCol)
@@ -144,18 +161,19 @@
 
 
         // See invoice column
-        var seeCol = document.createElement('td')
+        var invoiceCol = document.createElement('td')
+        invoiceCol = document.createElement('td')
+        AddBorderToTD(invoiceCol)
+        AddInvoiceClassToTD(invoiceCol)
+
         if(invoice.invoice !== undefined){
-            seeCol = document.createElement('td')
-            AddBorderToTD(seeCol)
-            AddInvoiceClassToTD(seeCol)
             var seeLink = document.createElement('a')
             seeLink.classList.add('h6')
             seeLink.href = '<?= $base_url ?>/views/detailers/invoice_details.php?id=' + invoice.invoice
             seeLink.target = '_blank'
             seeLink.innerHTML = 'Ver'
             seeLink.classList.add('fw-bold')
-            seeCol.appendChild(seeLink)
+            invoiceCol.appendChild(seeLink)        
         }
 
         var row = document.createElement('tr')
@@ -165,9 +183,10 @@
         row.appendChild(invoiceMonthCol)
         row.appendChild(invoicePaidCol)
         row.appendChild(invoiceDebtCol)
+        row.appendChild(invoiceDebtPaidCol)
         row.appendChild(invoicePartialCol)
         row.appendChild(invoiceAcquittedCol)
-        row.appendChild(seeCol)
+        row.appendChild(invoiceCol)
         
         invoiceTable.appendChild(row)
     }
@@ -399,31 +418,56 @@
         var focCol = document.createElement('td')
         var focVES = document.createElement('td')
         var focUSD = document.createElement('td')
+
+        var vesContainer = document.createElement('div')
+        var usdContainer = document.createElement('div')
+
         AddBorderToTD(focCol)
         AddDebtHeaderStyle(focCol)
         focVES.classList.add('align-middle')
         focUSD.classList.add('align-middle')
+        focVES.appendChild(vesContainer)
+        focUSD.appendChild(usdContainer)
         AddBorderToTD(focVES)
         AddBorderToTD(focUSD)
+        AddStylesToDebtSpanContainer(vesContainer)
+        AddStylesToDebtSpanContainer(usdContainer)
         focCol.innerHTML = 'FOC'
 
         focRow.appendChild(focCol)
-        if(parseInt(focDebt) === 0){
-            focVES.classList.add('text-success')  
-            focVES.colSpan = 2
-            focVES.innerHTML = 'PAGADO'      
-            focVES.classList.add('align-middle')      
-            focRow.appendChild(focVES)
+
+        for(let signature in focDebt){
+            if(parseInt(focDebt[signature]) === 0){
+                focVES.classList.add('text-success')  
+                focVES.colSpan = 2
+                focVES.innerHTML = 'PAGADO'      
+                focVES.classList.add('align-middle')      
+                focRow.appendChild(focVES)
+            }
+            else{
+                focVES.classList.add('text-danger')  
+                focUSD.classList.add('text-danger')
+
+                var focVesSignatureSpan = GetDebtSpan()
+                var focVesPriceSpan = GetDebtSpan()
+                var focSignatureUsdSpan = GetDebtSpan()
+                var focUsdPriceSpan = GetDebtSpan()
+
+                focVesSignatureSpan.innerHTML = signature
+                focVesPriceSpan.innerHTML = ' Bs. ' + GetPrettyCiphers(parseFloat(focDebt[signature]) * coinValues['Dólar'])
+                vesContainer.appendChild(focVesSignatureSpan)
+                vesContainer.appendChild(focVesPriceSpan)
+
+                focSignatureUsdSpan.innerHTML = signature
+                focUsdPriceSpan.innerHTML = focDebt[signature] + '$'
+                usdContainer.appendChild(focSignatureUsdSpan)
+                usdContainer.appendChild(focUsdPriceSpan)
+            }
         }
-        else{
-            focVES.classList.add('text-danger')  
-            focUSD.classList.add('text-danger')
-            
-            focVES.innerHTML = 'Bs. ' + GetPrettyCiphers(parseFloat(focDebt) * coinValues['Dólar'])
-            focUSD.innerHTML = focDebt + '$'
-            focRow.appendChild(focVES)
-            focRow.appendChild(focUSD)
-        }        
+
+        focRow.appendChild(focCol)
+        focRow.appendChild(focVES)
+        focRow.appendChild(focUSD)
 
         return focRow
     }

@@ -3,7 +3,6 @@
     const invoiceContainer = document.getElementById('invoices')
     const debtContainer = document.getElementById('debt-container')
     const debtContent = document.getElementById('debt-content')
-    const focContent = document.getElementById('foc-content')
     const scholarshipContainer = document.getElementById('scholarship')
     const companyContainer = document.getElementById('company')
     const periodButtonsContainer = document.getElementById('period-buttons-container')
@@ -49,8 +48,6 @@
     const igtf_price = document.getElementById('igtf-price')
     const igtf_coin = document.getElementById('igtf-coin')
     const igtf_total = document.getElementById('igtf-total')
-    const incomesInput = document.getElementById('known-incomes')
-
 
     // LABELS
     const igtf_total_label = document.getElementById('igtf-total-label')    

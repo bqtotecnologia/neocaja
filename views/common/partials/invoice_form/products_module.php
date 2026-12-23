@@ -109,11 +109,13 @@
     async function DisplayDefaultProduct(){
         for(let period in debtData.data){
             // Colocamos los FOC pendientes
-            if(debtData.data[period].foc > 0){
-                AddProduct()
-                ChangeProduct(nextProduct - 1, productIds['FOC'])
-                ChangeProductPeriod(nextProduct - 1, period)
-                ChangeProductPrice(nextProduct - 1, debtData.data[period].foc)
+            for(let signature in debtData.data[period].foc){
+                if(debtData.data[period].foc[signature] > 0){
+                    AddProduct()
+                    ChangeProduct(nextProduct - 1, productIds['FOC'])
+                    ChangeProductPeriod(nextProduct - 1, period)
+                    ChangeProductPrice(nextProduct - 1, debtData.data[period].foc[signature])
+                }
             }
 
             // Colocamos las mensualidades pendientes

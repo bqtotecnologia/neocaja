@@ -140,6 +140,7 @@ include_once 'common/header.php';
                                             <th class="border border-black">Mes</th>
                                             <th class="border border-black">Pagado</th>
                                             <th class="border border-black">Moroso</th>
+                                            <th class="border border-black">Mora pagada</th>
                                             <th class="border border-black">Abonado</th>
                                             <th class="border border-black">Absuelto</th>
                                         </tr>
@@ -153,6 +154,9 @@ include_once 'common/header.php';
                                                 </td>
                                                 <td class="p-1 border border-black bg-white">
                                                     <i class="fa text-<?= $state['debt'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
+                                                </td>
+                                                <td class="p-1 border border-black bg-white">
+                                                    <i class="fa text-<?= $state['debt_paid'] ? 'success fa-check' : 'danger fa-close' ?>"></i>
                                                 </td>
                                                 <td class="p-1 border border-black bg-white">
                                                     <i class="fa text-<?= $state['partial'] ? 'success fa-check' : 'danger fa-close' ?>"></i>

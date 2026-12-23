@@ -6,10 +6,8 @@ include_once '../../utils/Auth.php';
 include_once '../../models/coin_model.php';
 $coin_model = new CoinModel();
 
-$latest = $coin_model->GetCoinByName('Dólar');
-$lastRateDate = new DateTime($latest['price_created_at'], new DateTimeZone('America/Caracas'));
-$today = new DateTime('now', new DateTimeZone('America/Caracas'));
-if($lastRateDate->format('Y-m-d') !== $today->format('Y-m-d')){
+$usd = $coin_model->GetCoinPriceOfDateByName('Dólar', date('Y-m-d'));
+if($usd === false){
     $error = 'Antes de nada, se requiere que la tasa del dólar esté actualizada al día de hoy';
     header("Location: $base_url/views/forms/update_coin_price.php?error=$error&usd=1");
     exit;
@@ -25,13 +23,11 @@ include_once '../../models/product_model.php';
 include_once '../../models/siacad_model.php';
 include_once '../../models/invoice_model.php';
 include_once '../../models/global_vars_model.php';
-include_once '../../models/remote_payments_model.php';
 
 $account_model = new AccountModel();
 $bank_model = new BankModel();
 $sale_point_model = new SalePointModel();
 $payment_method_model = new PaymentMethodModel();
-$remote_payments_model = new RemotePaymentsModel();
 $product_model = new ProductModel();
 $siacad = new SiacadModel();
 $invoice_model = new InvoiceModel();
@@ -50,9 +46,8 @@ $periods = $siacad->GetPeriods();
 
 $currentPeriod = $siacad->GetCurrentPeriodo();
 $periodId = $currentPeriod['idperiodo'];
-$payments = $remote_payments_model->GetAccountPaymentsWihtoutInvoice($currentPeriod['fechainicio'], $currentPeriod['fechafin']);
 
-$latest = $invoice_model->GetLatestInvoiceNumbers();
+$usd = $invoice_model->GetLatestInvoiceNumbers();
 
 ?>
 
@@ -115,7 +110,7 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                             placeholder="Número de factura" 
                             required 
                             disabled
-                            value="<?= $latest['invoice_number'] ?>" 
+                            value="<?= $usd['invoice_number'] ?>" 
                             type="text" 
                             onkeypress="return (event.charCode >= 48 && event.charCode <= 57)"
                             >
@@ -134,7 +129,7 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                             placeholder="Número de control" 
                             required 
                             disabled
-                            value="<?= $latest['control_number'] ?>" 
+                            value="<?= $usd['control_number'] ?>" 
                             type="text" 
                             onkeypress="return (event.charCode >= 48 && event.charCode <= 57)"
                             >
@@ -181,37 +176,6 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                             </div>
                         </div>
                     </div>
-
-                    <div class="row m-0 p-0 col-6 justify-content-center align-items-start">
-                        <div class="row col-12 justify-content-center align-items-center">
-                            <div class="row m-0 h-100 p-0 align-items-center justify-content-center justify-content-md-end col-12 col-md-3">
-                                <label class="h6 m-0 fw-bold px-2 my-auto" for="known-incomes">Pagos remotos</label>
-                            </div>
-
-                            <div class="row m-0 p-0 col-12 col-md-9">
-                                <div class="row m-0 p-0 col-12 col-md-10">
-                                    <select id="known-incomes" name="known-income" class="form-control col-10 col-md-8 select2" onchange="PaymentSelecting(this)">
-                                        <option value="">&nbsp;</option>
-                                        <?php foreach($payments as $payment) { ?>
-                                            <option value="<?= $payment['id'] ?>">
-                                                <?= '(' . $payment['cedula'] . ') ' . $payment['fullname'] . ' Bs. ' . $payment['price'] ?>
-                                            </option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class=" row col-12 col-md-9 m-0 p-0 justify-content-center justify-content-md-start ">                           
-                                <div class="row m-0 p-0 col-12 justify-content-center my-2">
-                                    <a class="d-none" target="_blank" id="remote-payment-link">
-                                        <button class="btn btn-info" type="button">
-                                            Ver pago remoto
-                                        </button>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>                        
-                    </div>
                 </div>
 
                 <div class="row col-12 m-0 p-0">
@@ -243,15 +207,16 @@ $latest = $invoice_model->GetLatestInvoiceNumbers();
                             <table class="table table-bordered border border-black">
                                 <thead class="text-center bg-theme text-white">
                                     <tr class="h4 m-0">
-                                        <th class="border border-black" colspan="6">Estado de cuenta en este periodo</th>
+                                        <th class="border border-black" colspan="7">Estado de cuenta</th>
                                     </tr>
-                                    <tr class="h5 m-0">
+                                    <tr class="h6 m-0">
                                         <th class="border border-black">Mes</th>
                                         <th class="border border-black">Pagado</th>
                                         <th class="border border-black">Moroso</th>
+                                        <th class="border border-black">Mora pagada</th>
                                         <th class="border border-black">Abonado</th>
                                         <th class="border border-black">Absuelto</th>
-                                        <th class="border border-black">Ver</th>
+                                        <th class="border border-black">Factura</th>
                                     </tr>
                                 </thead>
                                 <tbody id="invoice-table">                        
