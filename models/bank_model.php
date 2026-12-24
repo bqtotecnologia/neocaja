@@ -49,12 +49,13 @@ class BankModel extends SQLModel
         $sql = "SELECT
             banks.name,
             iujo_banks.id,
+            iujo_banks.account_number,
             iujo_banks.active,
             sale_points.id as sale_point
             FROM
             banks
             INNER JOIN iujo_banks ON iujo_banks.bank = banks.id
-            LEFT JOIN sale_points ON sale_points.bank = banks.id
+            LEFT JOIN sale_points ON sale_points.bank = iujo_banks.id
             WHERE
             iujo_banks.active = 1
             GROUP BY

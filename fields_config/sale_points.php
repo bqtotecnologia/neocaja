@@ -20,11 +20,11 @@ $salePointFields = [
         'display' => 'Banco',
         'placeholder' => '',
         'type' => 'select',
-        'size' => 8,
+        'size' => 12,
         'required' => true,
         'suspicious' => true,
-        'value' => $edit ? $target_sale_point['bank_id'] : '',
-        'elements' => $display_banks
+        'value' => $edit ? $target_sale_point['iujo_bank'] : '',
+        'elements' => $form ? $display_banks : ''
     ],
 ];
 

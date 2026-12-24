@@ -40,7 +40,7 @@ $display_banks = [];
 foreach($banks as $bank){
     array_push($display_banks,
     [
-        'display' => $bank['name'],
+        'display' => '[' . $bank['account_number'] . '] ' . $bank['name'],
         'value' => $bank['id']
     ]);
 }

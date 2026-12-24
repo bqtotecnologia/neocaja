@@ -121,7 +121,7 @@
             // Colocamos las mensualidades pendientes
             var baseMonthlyPrice = debtData.data[period].monthly_price
 
-            allMonths.forEach((month) => {                
+            for(let month in accountStates.data[period]){
                 if(
                     !Object.keys(debtData.data[period].retard.detail).includes(month) &&
                     !Object.keys(debtData.data[period].months.detail).includes(month)
@@ -154,8 +154,8 @@
                     
                     ChangeProductPrice(nextProduct - 1, to_pay)
                 }
-            })
             await delay(1)
+            }
         }
         //UpdateProductsPrice(true)
     }

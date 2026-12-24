@@ -9,10 +9,13 @@ class SalePointModel extends SQLModel
         sale_points.code,
         sale_points.created_at,
         banks.id as bank_id,
+        iujo_banks.id as iujo_bank,
+        iujo_banks.account_number as account_number,
         banks.name as bank
         FROM
         sale_points
-        INNER JOIN banks ON banks.id = sale_points.bank ";
+        INNER JOIN iujo_banks ON iujo_banks.id = sale_points.bank 
+        INNER JOIN banks ON banks.id = iujo_banks.bank";
 
     public function CreateSalePoint(array $data){
         $code = $data['code'];
@@ -38,7 +41,8 @@ class SalePointModel extends SQLModel
     }
 
     public function GetSalePointByCode(string $code){
-        return parent::GetRow($this->SINGLE_SELECT_TEMPLATE . " WHERE sale_points.code = '$code'"); 
+        $sql = $this->SINGLE_SELECT_TEMPLATE . " WHERE sale_points.code = '$code'";
+        return parent::GetRow($sql); 
     }    
 
     public function UpdateSalePoint(string $id, array $data){

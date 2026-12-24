@@ -346,7 +346,12 @@
         var monthlyRow = BuildDebtMonthlyRow('Mensualidad', debtData.months)
         var retardRow = BuildDebtMonthlyRow('Mora', debtData.retard)
         var focRow = BuildDebtFOCRow(debtData.foc)
-        var total = debtData.months.total + debtData.retard.total + debtData.foc
+
+        var focTotal = 0
+        for(let signature in debtData.foc){
+            focTotal += debtData.foc[signature]
+        }
+        var total = debtData.months.total + debtData.retard.total + focTotal
 
         var totalRow = BuildDebtTotalRow(total)
 
@@ -462,12 +467,14 @@
                 focUsdPriceSpan.innerHTML = focDebt[signature] + '$'
                 usdContainer.appendChild(focSignatureUsdSpan)
                 usdContainer.appendChild(focUsdPriceSpan)
+
+                focRow.appendChild(focCol)
+                focRow.appendChild(focVES)
+                focRow.appendChild(focUSD)
             }
         }
 
-        focRow.appendChild(focCol)
-        focRow.appendChild(focVES)
-        focRow.appendChild(focUSD)
+
 
         return focRow
     }

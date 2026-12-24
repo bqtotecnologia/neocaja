@@ -56,9 +56,6 @@
         accountStates = await GetAccountState(targetAccount.id)
         debtData = await GetDebtOfAccount(targetAccount.id)
 
-        console.log(accountStates)
-        console.log(debtData)
-
         for(let period in accountStates.data){
             availablePeriods.push(period)
         }

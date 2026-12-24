@@ -188,7 +188,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                 <div class="row col-12 my-2 justify-content-start align-items-start">
                     <div class="row col-12 col-md-6 my-2 justify-content-start">                    
                         <div class="row m-0 p-0 col-12 justify-content-center my-2 d-none" id="debt-container">
-                            <table class="col-10 table table-bordered border border-black text-center h4">
+                            <table class="col-11 table table-bordered border border-black text-center h4">
                                 <thead>
                                     <tr class="bg-theme text-white fw-bold">
                                         <th>Producto</th>
@@ -210,13 +210,13 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                                         <th class="border border-black" colspan="7">Estado de cuenta</th>
                                     </tr>
                                     <tr class="h6 m-0">
-                                        <th class="border border-black">Mes</th>
-                                        <th class="border border-black">Pagado</th>
-                                        <th class="border border-black">Moroso</th>
-                                        <th class="border border-black">Mora pagada</th>
-                                        <th class="border border-black">Abonado</th>
-                                        <th class="border border-black">Absuelto</th>
-                                        <th class="border border-black">Factura</th>
+                                        <th class="px-1 border border-black">Mes</th>
+                                        <th class="px-1 border border-black">Pagado</th>
+                                        <th class="px-1 border border-black">Moroso</th>
+                                        <th class="px-1 border border-black">Mora pagada</th>
+                                        <th class="px-1 border border-black">Abonado</th>
+                                        <th class="px-1 border border-black">Absuelto</th>
+                                        <th class="px-1 border border-black">Factura</th>
                                     </tr>
                                 </thead>
                                 <tbody id="invoice-table">                        
@@ -266,7 +266,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                         <tbody id="product-table">
                         </tbody>
                         <tr>
-                            <td class="text-right align-middle h5 fw-bold p-1 bg-theme text-white" colspan="2">Total</td>
+                            <td class="text-right align-middle h5 fw-bold p-1 bg-theme text-white" colspan="3">Total</td>
                             <td class="text-center fw-bold h4 p-1" id="products-total"></td>
                             <td class="text-center fw-bold h4 p-1" id="products-total-bs"></td>
                     </table>
