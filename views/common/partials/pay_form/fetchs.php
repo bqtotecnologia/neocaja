@@ -34,7 +34,25 @@
             dataToSend['payment_method'] = transferSelected
         }
 
-        console.log(dataToSend)
+        var fetchConfig = {
+            method: 'POST', 
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend)
+        }
+
+        return await TryFetch(url, fetchConfig)
+    }
+
+    async function ValidateInvoiceAttempt(cashierIntents, account_id){
+        var url = '<?= $base_url ?>/api/validate_invoice_attepmt.php'
+
+        var dataToSend = {
+            'intents': cashierIntents,
+            'account_id': account_id,
+        }
+
         var fetchConfig = {
             method: 'POST', 
             headers: {

@@ -90,7 +90,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
         </div>
     </div>
 
-    <div class="col-12 justify-content-center px-5 mt-4">
+    <div class="col-12 justify-content-center px-2 mt-4">
         <div class="d-flex justify-content-center align-items-center flex-column">
             <div class="col-12 text-center">
                 <h1 class="h1 text-black">Registrar nueva factura</h1>
@@ -260,7 +260,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                                 <th class="col-2 align-middle">Periodo</th>
                                 <th class="p-1 align-middle">Monto base ($)</th>
                                 <th class="p-1 align-middle">Total (Bs)</th>
-                                <th class="p-1 align-middle">Borrar</th>
+                                <th class="align-middle">Borrar</th>
                             </tr>
                         </thead>
                         <tbody id="product-table">
@@ -289,7 +289,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                             <tr class="bg-theme text-white">
                                 <th class="p-1 align-middle" style="width:11%">Método</th>
                                 <th class="p-1 align-middle px-5" style="width:10%">Moneda</th>
-                                <th class="p-1 align-middle" style="width:17%">Banco</th>
+                                <th class="p-1 align-middle" style="width:17%">Banco receptor</th>
                                 <th class="p-1 align-middle px-5" style="width:13%">Pto de venta</th>
                                 <th class="p-1 align-middle px-5" style="width:13%">Nº Doc.</th>
                                 <th class="p-1 align-middle" style="width:12%">Monto</th>
@@ -326,7 +326,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                             <tr class="bg-theme text-white">
                                 <th class="p-1 align-middle" style="width:11%">Método</th>
                                 <th class="p-1 align-middle px-5" style="width:10%">Moneda</th>
-                                <th class="p-1 align-middle" style="width:17%">Banco</th>
+                                <th class="p-1 align-middle" style="width:17%">Banco receptor</th>
                                 <th class="p-1 align-middle px-5" style="width:13%">Pto de venta</th>
                                 <th class="p-1 align-middle px-5" style="width:13%">Nº Doc.</th>
                                 <th class="p-1 align-middle" style="width:12%">Monto</th>
@@ -420,14 +420,12 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
     const myForm = document.getElementById('invoice_form')
     myForm.addEventListener('submit', ValidateForm)
 
-    function ValidateForm(e){
+    async function ValidateForm(e){
         e.preventDefault()
         var error = ''
         var productTotal = parseFloat(document.getElementById('products-total-bs').innerHTML.replaceAll('Bs. ', ''))
         var paymentTotal = parseFloat(document.getElementById('payment-total').innerHTML.replaceAll('Bs. ', ''))
 
-        /*
-        Validación comentada para testear más cómodamente, al final hay que descomentar esto
         var invalidValues = [0, undefined]
         if(
             productTotal  in invalidValues || 
@@ -442,19 +440,17 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                 error = 'No se puede facturar un monto inferior al total de los métodos de pago'
         }
 
-        */
-        
         // Lista de los ids de los productos que requieren ser validados
         var admittedIds = [
             parseInt(productIds['Mensualidad']),
             parseInt(productIds['Diferencia Mensualidad']),
             parseInt(productIds['Saldo Mensualidad']),
             parseInt(productIds['Abono Mensualidad']),
-            parseInt(productIds['FOC'])
+            parseInt(productIds['FOC']),
         ]
 
         // Para validar que el orden de los meses sea correcto, primero crearemos una estructura dentro de cashierIntents (intenciones del cajero)
-        // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: La cantidad de FOCs que se le intentan cobrar}
+        // Dicha variable contendrá {'periodo': 'months': {'mes1': {paid, debt, partial, remaining}, 'mes2'...}, foc: La cantidad de FOCs que intenta pagar}
         // paid especifica si el cajero está intentando cobrarle el mes al estudiante (Mensualidad)
         // debt especifica si el cajero está intentando cobrarle mora al estudiante (Diferencia mensualidad)
         // partial especifica si el cajero está intentando cobrarle el mes al estudiante luego de que este abonara (Abono mensualidad)
@@ -473,7 +469,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
             var monthName = GetMonthNameByNumber(month)
             var period = document.getElementById('product-period-' + i).value
 
-            if(cashierIntents[period] === undefined)
+             if(cashierIntents[period] === undefined)
                 cashierIntents[period] = {months: {}, foc: 0}
 
             if(cashierIntents[period].months[monthName] === undefined)
@@ -495,150 +491,12 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                 cashierIntents[period].foc++
         }
 
-        // TODO: Acomodar los FOCs, ya que puede pagar más de uno
         if(Object.keys(cashierIntents).length > 0){
-            // Si hay información dentro es que se ha recibido algún producto relacionado con mensualidades o FOC
-            // Por lo tanto ahora debemos contrastar las intenciones del cajero con el estado de cuenta del estudiante
-            // Y así poder comprobar que no esté intentando cobrarle un mes por adelantado o una diferencia mensualidad donde no la hay
-
-            var myPeriods = availablePeriods.slice().reverse() // Los periodos ordenados del más antiguo al más reciente
-            var youngestReached = false
-            var previousFOCWasPaid = true
-            for(let i = 0; i < myPeriods.length; i++){
-                var period = myPeriods[i]
-
-                if(period === youngestPayablePeriod)
-                    youngestReached = true
-
-                // Iteramos hasta que encontremos el periodo pagable más antiguo y empezamos desde ahí
-                if(!youngestReached)
-                    continue
-
-                if(cashierIntents[period] === undefined){
-                    if(period === youngestPayablePeriod){ // El primer periodo pagable no está entre los productos
-                        error = 'El primer periodo que debería ser facturado es ' + youngestPayablePeriod
-                        break
-                    }
-                    else{                              
-                        continue // El periodo no está entre los productos
-                    }
-                }
-
-                if(previousFOCWasPaid === false){
-                    // El estudiante NO pagó FOC el periodo anterior
-                     if(cashierIntents[period].foc === 1){ // Se está intentando cobrar un FOC de un periodo adelantado sin pagar el anterior
-                        error = 'Se intentó cobrar el FOC del periodo ' + period + ' sin haber cobrado los FOCs anteriores'
-                        break
-                    }
-                }
-
-                if(debtData.data[period].foc === 0){
-                    // El estudiante ya pagó el FOC del periodo
-                    if(cashierIntents[period].foc === 1){ // Se está intentando cobrar un FOC cuando el estudiante ya lo pagó
-                        error = 'El estudiante ya pagó FOC en el periodo ' + period
-                        break
-                    }
-                }
-
-                if(debtData.data[period].foc > 0 && cashierIntents[period].foc === 0){
-                    // El estudiante debe FOC y no se le va a cobrar en esta transacción, por lo tanto, no ha pagado el FOC de este periodo
-                    previousFOCWasPaid = false
-                }
-
-                var previousMonthWasFullPaid = true
-                var manteinMonthSucession = true
-                for(let month in accountStates.data[period]){
-                    var currentAccountState = accountStates.data[period][month]
-                    var msgTemplate = 'el mes ' + month + ' del ' + period
-
-                    if(cashierIntents[period].months[month] === undefined){ // El mes no se encuentra entre los conceptos
-                        var monthNumber = GetMonthNumberByName(month)
-                        if(parseInt(monthNumber) === parseInt(youngestPayableMonth[period])){ // Es el primer mes pagable y no hay ninguna intención de cobrarlo
-                            error = 'El primer mes pagable es ' + msgTemplate + '. Pero ese mes no se encuentra entre los conceptos'
-                            break
-                        }
-
-                        // El estudiante no ha pagado el primer mes pagable
-                        if(currentAccountState.paid === 0){
-                            previousMonthWasFullPaid = false
-                            manteinMonthSucession = false
-                        }
-                        continue
-                    }
-                    else{
-                        if(manteinMonthSucession === false){ // Se está intentando pagar un mes por adelantado
-                            error = 'Se está intentando cobrar ' + msgTemplate + ' por adelantado sin haber pagado los meses anteriores'
-                        }
-                    }
-                    
-                    var currentIntent = cashierIntents[period].months[month]
-
-                    if(previousMonthWasFullPaid === false){
-                        // El mes anterior no ha sido pagado por completo con una Mensualidad o Saldo Mensualidad
-                        if(currentIntent.paid === 1 || currentIntent.debt === 1 || currentIntent.partial === 1 || currentIntent.remaining === 1){
-                            // Se intentó cobrar una Mensualidad, Saldo Mensualidad, Diferencia Mensualidad, Abono Mensualidad
-                            // Sin que los meses anteriores fuesen pagados por completo
-                            error = 'Se intentó cobrar un concepto de mensualidad para ' + msgTemplate + ' sin haber pagado los meses anteriores'
-                            break
-                        }
-                    }
-
-                    if(currentAccountState.paid === 1){
-                        if(currentIntent.paid === 1 || currentIntent.debt === 1 || currentIntent.partial === 1 || currentIntent.remaining === 1){
-                            // Se intentó cobrarle una mensualidad, diferencia mensualidad o abono mensualidad a un mes que ya está pagado
-                            error = 'El estudiante ya está solvente en ' + msgTemplate
-                            break
-                        }
-                    }
-
-                    if(currentAccountState.paid === 0 && currentAccountState.debt === 1){
-                        // El estudiante NO ha pagado el mes y está moroso
-                        if((currentIntent.paid === 1 || currentIntent.remaining === 1) && currentIntent.debt === 0){ // Intentando pagar el mes sin haber pagado la mora
-                            error = 'El estudiante debe pagar la mora antes de poder pagar ' + msgTemplate
-                            break
-                        }
-
-                        if(currentIntent.partial === 1 && currentIntent.debt === 0){ // Intentando abonar sin haber pagado la mora
-                            error = 'El estudiante debe pagar la mora antes de poder abonar ' + msgTemplate
-                            break
-                        }                           
-                    }
-
-                    if(currentAccountState.paid === 0 && currentAccountState.debt === 0){
-                        // El estudiante NO ha pagado el mes y NO está moroso
-                        if(currentIntent.debt === 1){ // Intentando cobrarle la mora sin estar moroso
-                            error = 'No puedes cobrarle la mora a un estudiante que no está moroso en ' + msgTemplate
-                            break
-                        }
-                    }
-
-                    if(currentAccountState.partial === 1){
-                        // El estudiante ha abonado anteriormente al mes
-                        if(currentIntent.paid === 1){ // Intentando cobrarle una Mensualidad cuando en realidad debería ser un Saldo Mensualidad
-                            error = 'El estudiante ha abonado ' + msgTemplate + '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"'
-                            break
-                        }
-                    }
-
-                    if(currentAccountState.partial === 0){
-                        // El estudiante NO ha abonado anteriormente al mes
-                        if(currentIntent.remaining === 1){ // Intentando cobrarle un Saldo Mensualidad cuando el estudiante no ha abonado nada
-                            error = 'El estudiante ha abonado ' + msgTemplate + '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"'
-                            break
-                        }
-                    }
-
-                    // Si llega hasta acá es que todas las validaciones de conceptos están bien
-                    if(currentIntent.paid === 0 && currentIntent.remaining === 0){
-                        // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
-                        previousMonthWasFullPaid = false
-                    }
-                }
-
-                if(error !== '')
-                    break
-            }
-        }
+            var result = await ValidateInvoiceAttempt(cashierIntents, targetAccount.id)
+            
+            if(typeof result === 'string')
+                error = result
+        }        
 
         if(error === ''){
             Swal.fire({

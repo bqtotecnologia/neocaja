@@ -57,15 +57,6 @@ if($error === ''){
         $error = 'Cliente no encontrado';
 }
 
-if($error === '' && $_POST['known-income'] !== ''){
-    include_once '../models/remote_payments_model.php';
-    $remote_payments_model = new RemotePaymentsModel();
-
-    $target_payment = $remote_payments_model->GetAccountPayment($cleanData['known-income']);
-    if($target_payment === false)
-        $error = 'El ingreso identificado seleccionado no pudo ser encontrado';
-}
-
 if($error === ''){
     include_once '../models/siacad_model.php';
     $siacad = new SiacadModel();
@@ -418,186 +409,9 @@ while(true){
 
 if($error === ''){
     if(count($cashierIntents) > 0){
-        // Si hay información dentro es que se ha recibido algún producto relacionado con mensualidades o FOC
-        // Por lo tanto ahora debemos contrastar las intenciones del cajero con el estado de cuenta del estudiante
-        // Y así poder comprobar que no esté intentando cobrarle un mes por adelantado o una diferencia mensualidad donde no la hay
-
-        include_once '../models/absolution_model.php';
-        $absolution_model = new AbsolutionModel();
-
-        $periods = $siacad->GetPeriodsOfStudent($target_account['cedula']);
-        $periods = array_reverse($periods); // Lo invertimos para que comience con el periodo más antiguo
-        $focDebt = [];
-        $accountStates = [];
-
-        // Guardamos su estado de cuenta y deuda por periodo
-        foreach($periods as $period){
-            $account_state = $invoice_model->GetAccountState($target_account['id'], $period['idperiodo']);
-            $acquittedMonths = $absolution_model->GetAcquittedMonthsOfStudent($target_account['id'], $period['idperiodo']);
-            $debt = $invoice_model->GetFOCDebt($target_account, $period['idperiodo'], $acquittedMonths, 1);
-
-            $focDebt[$period['nombreperiodo']] = $debt;
-            $accountStates[$period['nombreperiodo']] = $account_state;
-        }
-
-        $youngestPayablePeriod = '';
-        $youngestPayableMonth = [];
-        // Iteramos para saber el periodo pagable más antiguo y el mes pagable más antiguo de cada periodo
-        foreach($accountStates as $period => $months){
-            $paid = true;
-            foreach($months as $month => $monthData){
-                if($monthData['paid'] === 0){
-                    $youngestPayableMonth[$period] = $month;
-                    $paid = false;
-                }
-            }
-
-            if($paid === false){
-                $youngestPayablePeriod = $period;
-                break;
-            }
-        }
-
-        $youngestReached = false;
-        $previousFOCWasPaid = true;
-        
-        foreach($periods as $period){
-            if($period === $youngestPayablePeriod)
-                $youngestReached = true;
-
-            // Iteramos hasta que encontremos el periodo pagable más antiguo y empezamos desde ahí
-            if(!$youngestReached)
-                continue;
-
-            if(!isset($cashierIntents[$period])){
-                if($period === $youngestPayablePeriod){ // El primer periodo pagable no está entre los productos
-                    $error = 'El primer periodo que debería ser facturado es ' . $youngestPayablePeriod;
-                    break;
-                }
-                else{                              
-                    continue; // El periodo no está entre los productos
-                }
-            }
-
-            if($previousFOCWasPaid === false){
-                // El estudiante NO pagó FOC el periodo anterior
-                if($cashierIntents[$period]['foc'] > 0){ // Se está intentando cobrar un FOC de un periodo adelantado sin pagar el anterior
-                    $error = 'Se intentó cobrar el FOC del periodo ' . $period . ' sin haber cobrado los FOCs anteriores';
-                    break;
-                }
-            }
-    
-            $pendingFOCs = 0;
-            foreach($focDebt as $signature => $to_pay){
-                if($to_pay > 0){
-                    $pendingFOCs++;
-                }                    
-            }
-            if($pendingFOCs === 0){
-                // El estudiante no tiene FOCs pendientes por pagar
-                if($cashierIntents[$period]['foc'] > 1){ // Se está intentando cobrar uno o más FOCs cuando el estudiante no debe pagar nada
-                    $error = 'El estudiante no tiene necesidad de pagar FOC en el periodo ' . $period;
-                    break;
-                }
-            }
-    
-            if($pendingFOCs > 0 && $cashierIntents[$period]['foc'] === 0){
-                // El estudiante tiene FOCs pendientes opr pagar y no se le está cobrando en esta transacción
-                // Por lo tanto, no ha pagado el FOC de este periodo
-                $previousFOCWasPaid = false;
-            }
-    
-            $previousMonthWasFullPaid = true;
-            $manteinMonthSucession = true;
-
-            foreach($accountStates[$period] as $month => $monthData){
-
-                $currentAccountState = $accountStates[$period][$month];
-                $msgTemplate = 'el mes ' . $month . ' del ' . $period;
-    
-                if(!isset($cashierIntents[$period]['months'][$month])){ // El mes no se encuentra entre los conceptos
-                    $monthNumber = array_search($month, $month_translate);
-                    if(intval($monthNumber) === intval($youngestPayableMonth[$period])){ // Es el primer mes pagable y no hay ninguna intención de cobrarlo
-                        $error = 'El primer mes pagable es ' . $msgTemplate . '. Pero ese mes no se encuentra entre los conceptos';
-                        break;
-                    }
-                    $previousMonthWasFullPaid = false;
-                    $manteinMonthSucession = false;
-                    continue;
-                }
-                else{
-                    if($manteinMonthSucession === false){ // Se está intentando pagar un mes por adelantado
-                        $error = 'Se está intentando cobrar ' . $msgTemplate . ' por adelantado sin haber pagado los meses anteriores';
-                    }
-                }
-                
-                $currentIntent = $cashierIntents[$period]['months'][$month];
-    
-                if($previousMonthWasFullPaid === false){
-                    // El mes anterior no ha sido pagado por completo con una Mensualidad o Saldo Mensualidad
-                    if($currentIntent['paid'] === 1 || $currentIntent['debt'] === 1 || $currentIntent['partial'] === 1 || $currentIntent['remaining'] === 1){
-                        // Se intentó cobrar una Mensualidad, Saldo Mensualidad, Diferencia Mensualidad, Abono Mensualidad
-                        // Sin que los meses anteriores fuesen pagados por completo
-                        $error = 'Se intentó cobrar un concepto de mensualidad para ' . $msgTemplate . ' sin haber pagado los meses anteriores';
-                        break;
-                    }
-                }
-    
-                if($currentAccountState['paid'] === 1){
-                    if($currentIntent['paid'] === 1 || $currentIntent['debt'] === 1 || $currentIntent['partial'] === 1 || $currentIntent['remaining'] === 1){
-                        // Se intentó cobrarle una mensualidad, diferencia mensualidad o abono mensualidad a un mes que ya está pagado
-                        $error = 'El estudiante ya está solvente en ' . $msgTemplate;
-                        break;
-                    }
-                }
-    
-                if($currentAccountState['paid'] === 0 && $currentAccountState['debt'] === 1){
-                    // El estudiante NO ha pagado el mes y está moroso
-                    if(($currentIntent['paid'] === 1 || $currentIntent['remaining'] === 1) && $currentIntent['debt'] === 0){ // Intentando pagar el mes sin haber pagado la mora
-                        $error = 'El estudiante debe pagar la mora antes de poder pagar ' . $msgTemplate;
-                        break;
-                    }
-    
-                    if($currentIntent['partial'] === 1 && $currentIntent['debt'] === 0){ // Intentando abonar sin haber pagado la mora
-                        $error = 'El estudiante debe pagar la mora antes de poder abonar ' . $msgTemplate;
-                        break;
-                    }                           
-                }
-    
-                if($currentAccountState['paid'] === 0 && $currentAccountState['debt'] === 0){
-                    // El estudiante NO ha pagado el mes y NO está moroso
-                    if($currentIntent['debt'] === 1){ // Intentando cobrarle la mora sin estar moroso
-                        $error = 'No puedes cobrarle la mora a un estudiante que no está moroso en ' . $msgTemplate;
-                        break;
-                    }
-                }
-    
-                if($currentAccountState['partial'] === 1){
-                    // El estudiante ha abonado anteriormente al mes
-                    if($currentIntent['paid'] === 1){ // Intentando cobrarle una Mensualidad cuando en realidad debería ser un Saldo Mensualidad
-                        $error = 'El estudiante ha abonado ' . $msgTemplate . '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"';
-                        break;
-                    }
-                }
-    
-                if($currentAccountState['partial'] === 0){
-                    // El estudiante NO ha abonado anteriormente al mes
-                    if($currentIntent['remaining'] === 1){ // Intentando cobrarle un Saldo Mensualidad cuando el estudiante no ha abonado nada
-                        $error = 'El estudiante ha abonado ' . $msgTemplate . '. Por lo tanto se debe utilizar el concepto "Saldo Mensualidad" y no "Mensualidad"';
-                        break;
-                    }
-                }
-    
-                // Si llega hasta acá es que todas las validaciones de conceptos están bien
-                if($currentIntent['paid'] === 0 && $currentIntent['remaining'] === 0){
-                    // No se terminó de pagar el mes, por lo tanto, no se pueden aceptar pagos de meses futuros
-                    $previousMonthWasFullPaid = false;
-                }
-            }
-    
-            if($error !== '')
-                break;
-        }
+        $result = $invoice_model->ValidateInvoiceAttempt($cashier_intents, $target_account);
+       if(is_string($result) === true)
+            $errir = $result;
     }
 }
 
@@ -634,15 +448,6 @@ if($error === ''){
         $error = 'Ocurrió un error al intentar agregar los métodos de pago a la factura';
     }
 }
-
-if($error === '' && $_POST['known-income'] !== ''){
-    $data = [
-        'related_with' => 'invoice',
-        'related_id' => $target_invoice['id']
-    ];
-    $remote_payments_model->SimpleUpdate('remote_payments', $data, $target_payment['id']);
-}
-
 
 if($error === ''){
     $invoice_model->UpdateInvoiceNumbers();

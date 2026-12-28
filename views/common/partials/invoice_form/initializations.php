@@ -94,6 +94,7 @@
     let yearOfNextMonth = currentDate.getFullYear()
     let monthReached = false
     let nextPaymentMethod = 1
+    let selectedPaymentMethod = ''
     let scholarshipped = false
     let igtfVisible = false
     let payment_method_field_block = {}
@@ -197,7 +198,7 @@
         sale_point = {
             'code': '<?= $sale_point['code'] ?>',
             'id': '<?= $sale_point['id'] ?>',
-            'bank': '<?= $sale_point['bank_id'] ?>'
+            'bank': '<?= $sale_point['iujo_bank'] ?>'
         }
         sale_points.push(sale_point)
     </script>

@@ -701,8 +701,8 @@
     function UpdatePaymentMethodsDiffWithProducts(){
         const diffElement = document.getElementById('payment-diff')
         const diffUSDElement = document.getElementById('payment-diff-usd')
-        const productsTotal = document.getElementById('products-total-bs').innerHTML
-        const paymentsTotal = document.getElementById('payment-total').innerHTML
+        const productsTotal = document.getElementById('products-total-bs').innerHTML.replaceAll('Bs. ', '').replaceAll('.', '').replaceAll(',', '.')
+        const paymentsTotal = document.getElementById('payment-total').innerHTML.replaceAll('Bs. ', '').replaceAll('.', '').replaceAll(',', '.')
 
         diffElement.classList.remove('text-danger')
         diffElement.classList.remove('text-success')
@@ -711,7 +711,7 @@
         diffUSDElement.classList.remove('text-success')
         
         if(productsTotal !== '' && paymentsTotal !== ''){
-            var diff = (parseFloat(productsTotal.replaceAll('Bs. ', '')) - parseFloat(paymentsTotal.replaceAll('Bs. ', ''))).toFixed(2)
+            var diff = (parseFloat(productsTotal) - parseFloat(paymentsTotal)).toFixed(2)
             if(diff <= 0.001 && diff >= -0.001){
                 diffUSDElement.classList.add('text-success')
                 diffElement.classList.add('text-success')

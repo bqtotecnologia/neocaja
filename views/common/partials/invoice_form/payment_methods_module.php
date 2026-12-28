@@ -55,16 +55,19 @@
     }
 
     function SalePointSelecting(oldId, e){
-        const salePointSelect = document.getElementById('payment-salepoint-' + oldId)
-
         var targetSalePoint = null
 
-        for(let i = 0; i < sale_points.length; i++){
-            if(parseInt(sale_points[i].id) === parseInt(e.target.value)){
-                targetSalePoint = sale_points[i]
-                break
+         if(Object.keys(payment_method_field_block).includes(selectedPaymentMethod)){
+            if(payment_method_field_block[selectedPaymentMethod].includes('bank') === false){
+                for(let i = 0; i < sale_points.length; i++){
+                    if(parseInt(sale_points[i].id) === parseInt(e.target.value)){
+                        targetSalePoint = sale_points[i]
+                        break
+                    }
+                }
             }
-        }
+        
+        }        
 
         if(targetSalePoint !== null)
             $('#payment-bank-' + oldId).val(targetSalePoint.bank).trigger('change')
@@ -84,22 +87,25 @@
             }
         }               
 
+        salePointFinalIdx = 0
         const salePointSelect = document.getElementById('payment-salepoint-' + oldId)
-        if(targetBank !== null){
-            var found = false
-            for (let i = 0; i < salePointSelect.options.length; i++) {
-                if (parseInt(salePointSelect.options[i].value) == parseInt(targetBank.salepoint)) {
-                    salePointSelect.selectedIndex = i;
-                    found = true
-                    break;
+
+        if(Object.keys(payment_method_field_block).includes(selectedPaymentMethod)){
+            if(payment_method_field_block[selectedPaymentMethod].includes('salepoint') === false){
+                var to_block = payment_method_field_block[selectedPaymentMethod]
+                
+                if(targetBank !== null){
+                    for (let i = 0; i < salePointSelect.options.length; i++) {
+                        if (parseInt(salePointSelect.options[i].value) == parseInt(targetBank.salepoint)) {
+                            salePointFinalIdx = i;
+                            break;
+                        }
+                    }
                 }
             }
-
-            if(found === false)
-                salePointSelect.selectedIndex = 0
         }
-        else
-            salePointSelect.selectedIndex = 0
+
+        salePointSelect.selectedIndex = salePointFinalIdx
             
     }
 
@@ -125,9 +131,10 @@
             }
         }
 
+        selectedPaymentMethod = methodSelected
         // Bloqueamos los inputs correspondientes
-        if(Object.keys(payment_method_field_block).includes(methodSelected)){
-            var to_block = payment_method_field_block[methodSelected]
+        if(Object.keys(payment_method_field_block).includes(selectedPaymentMethod)){
+            var to_block = payment_method_field_block[selectedPaymentMethod]
             to_block.forEach((block) => {
                 fieldId = 'payment-' + block + '-' + oldId
                 const input = document.getElementById(fieldId)
@@ -199,7 +206,7 @@
             total += price
         }
 
-        paymentTotal.innerHTML = 'Bs. ' + total.toFixed(2)
+        paymentTotal.innerHTML = 'Bs. ' + GetPrettyCiphers(total)
         UpdateIGTF(igtf)
         UpdatePaymentMethodsDiffWithProducts()
     }
