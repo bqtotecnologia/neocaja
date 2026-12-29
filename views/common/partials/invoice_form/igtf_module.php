@@ -7,7 +7,7 @@
         IGTFBankSelecting(e.target.value)
     });
 
-    igtf_price.addEventListener('change', function(e) {RefreshIGTF()})
+    igtf_price.addEventListener('keyup', function(e) {RefreshIGTF()})
 
     function RefreshIGTF(){
         var rate = 0
@@ -17,7 +17,7 @@
         for(let i = 0; i < igtf_coin.childNodes.length; i++){
             var node = igtf_coin.childNodes[i]
             if(node.selected){
-                coinName = node.innerHTML
+                coinName = node.innerHTML.replaceAll(' ', '')
             }
         }
 
@@ -57,6 +57,7 @@
             }
         }
 
+        selectedIGTFPaymentMethod = methodSelected
         // Bloqueamos los inputs correspondientes
         if(Object.keys(payment_method_field_block).includes(methodSelected)){
             var to_block = payment_method_field_block[methodSelected]
@@ -76,10 +77,14 @@
     function IGTFSalePointSelecting(salePointId){
         var targetSalePoint = null
 
-        for(let i = 0; i < sale_points.length; i++){
-            if(parseInt(sale_points[i].code) === parseInt(salePointId)){
-                targetSalePoint = sale_points[i]
-                break
+        if(Object.keys(payment_method_field_block).includes(selectedIGTFPaymentMethod)){
+            if(payment_method_field_block[selectedIGTFPaymentMethod].includes('bank') === false){
+                for(let i = 0; i < sale_points.length; i++){
+                    if(parseInt(sale_points[i].id) === parseInt(igtf_salepoint.value)){
+                        targetSalePoint = sale_points[i]
+                        break
+                    }
+                }
             }
         }
 
@@ -87,11 +92,10 @@
             $('#igtf-bank').val(targetSalePoint.bank).trigger('change')
         else
             $('#igtf-bank').val('').trigger('change')
+
     }
 
     function IGTFBankSelecting(bankId){
-        const bankSelect = document.getElementById('igtf-bank')
-
         var targetBank = null
 
         for(let i = 0; i < banks.length; i++){
@@ -101,22 +105,24 @@
             }
         }               
 
-        const salePointSelect = document.getElementById('igtf-salepoint')
-        if(targetBank !== null){
-            var found = false
-            for (let i = 0; i < salePointSelect.options.length; i++) {
-                if (parseInt(salePointSelect.options[i].value) == parseInt(targetBank.salepoint)) {
-                    salePointSelect.selectedIndex = i;
-                    found = true
-                    break;
+        var salePointFinalIdx = 0
+
+        if(Object.keys(payment_method_field_block).includes(selectedIGTFPaymentMethod)){
+            if(payment_method_field_block[selectedIGTFPaymentMethod].includes('salepoint') === false){
+                var to_block = payment_method_field_block[selectedIGTFPaymentMethod]
+                
+                if(targetBank !== null){
+                    for (let i = 0; i < igtf_salepoint.options.length; i++) {
+                        if (parseInt(igtf_salepoint.options[i].value) == parseInt(targetBank.salepoint)) {
+                            salePointFinalIdx = i;
+                            break;
+                        }
+                    }
                 }
             }
-
-            if(found === false)
-                salePointSelect.selectedIndex = 0
         }
-        else
-            salePointSelect.selectedIndex = 0
+
+        igtf_salepoint.selectedIndex = salePointFinalIdx
     }
 
     function DisableIGTF(){
@@ -147,7 +153,8 @@
     function UpdateIGTF(total){
         var igtf = (total * igtf_rate).toFixed(2)
         var igtfUSD = (igtf / coinValues['Dólar']).toFixed(2)
-        igtf_total_label.innerHTML = '3% IGTF: Bs. ' + igtf + ' (' + igtfUSD + '$)'
+        igtf_total_bs.innerHTML = 'Bs. ' + GetPrettyCiphers(igtf)
+        igtf_total_usd.innerHTML = GetPrettyCiphers(igtfUSD) + '$'
     }
 
     function HandleIGTF(disabling){    

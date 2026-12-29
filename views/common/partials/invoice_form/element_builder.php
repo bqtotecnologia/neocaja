@@ -60,8 +60,6 @@
             monthReached = true
             
             lastMonth = GetMonthNumberByName(month)
-            if(lastMonth === 1 && month === 'Enero')
-                yearOfNextMonth += 1
         }
 
         var numberDisplay = GetMonthNumberByName(month)
@@ -585,6 +583,9 @@
             var option = document.createElement('option')
             option.value = coin['id']
             option.innerHTML = coin['name']
+            if(coin['name'] === 'Bolívar')
+                option.selected = true
+            
             coinSelect.appendChild(option)
         })
         coinSelect.classList.add('form-control', 'col-11')

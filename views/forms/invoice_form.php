@@ -299,15 +299,17 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                         </thead>
                         <tbody id="payment-table">
                         </tbody>
-                        <tr>
-                            <td class="text-right h5 fw-bold p-1" colspan="6">Total</td>
-                            <td class="text-center fw-bold h4 p-1" id="payment-total"></td>
-                        </tr>
-                        <tr>
-                            <td class="bg-theme text-white text-right h5 fw-bold p-1" colspan="6">Diferencia</td>
-                            <td class="text-center fw-bold h4 p-1" id="payment-diff"></td>
-                            <td class="text-center fw-bold h4 p-1" id="payment-diff-usd"></td>
-                        </tr>
+                        <tfoot>
+                            <tr>
+                                <td class="text-right h5 fw-bold p-1" colspan="6">Total</td>
+                                <td class="text-center fw-bold h4 p-1" id="payment-total"></td>
+                            </tr>
+                            <tr>
+                                <td class="bg-theme text-white text-right h5 fw-bold p-1" colspan="6">Diferencia</td>
+                                <td class="text-center fw-bold h4 p-1" id="payment-diff"></td>
+                                <td class="text-center fw-bold h4 p-1" id="payment-diff-usd"></td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
@@ -324,6 +326,11 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                     <table class="col-12 table table-bordered">
                         <thead class="text-center">
                             <tr class="bg-theme text-white">
+                                <th class="text-right h4 fw-bold p-1" colspan="5">IGTF <?= $global_vars['IGTF'] ?>%</th>
+                                <th class="text-center fw-bold h4 p-1" id="igtf-total-bs"></th>
+                                <th class="text-center fw-bold h4 p-1" id="igtf-total-usd"></th>
+                            </tr>
+                            <tr class="bg-theme text-white">
                                 <th class="p-1 align-middle" style="width:11%">Método</th>
                                 <th class="p-1 align-middle px-5" style="width:10%">Moneda</th>
                                 <th class="p-1 align-middle" style="width:17%">Banco receptor</th>
@@ -331,7 +338,7 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                                 <th class="p-1 align-middle px-5" style="width:13%">Nº Doc.</th>
                                 <th class="p-1 align-middle" style="width:12%">Monto</th>
                                 <th class="p-1 align-middle" style="width:12%">Total</th>
-                            </tr>
+                            </tr>                            
                         </thead>
                         <tbody>
                             <tr>
@@ -348,17 +355,17 @@ $usd = $invoice_model->GetLatestInvoiceNumbers();
                                 <td>
                                     <div class="d-flex justify-content-center m-0">
                                         <select class="form-control" name="igtf-coin" id="igtf-coin" disabled>
-                                            <option value=""></option>
+                                            <option value="">&nbsp;</option>
                                             <?php foreach($coins as $coin) { ?>
-                                                <option value="<?= $coin['id'] ?>"><?= $coin['name'] ?></option>
+                                                <option <?= $coin['name'] === 'Bolívar' ? 'selected' : '' ?> value="<?= $coin['id'] ?>" ><?= $coin['name'] ?></option>
                                             <?php } ?>
                                         </select>
                                     </div>
                                 </td>                                                               
                                  <td>
                                     <div class="d-flex justify-content-center m-0">
-                                        <select class="select2" name="igtf-bank" id="igtf-bank" disabled>
-                                            <option value=""></option>
+                                        <select class="form-control col-12 select2" name="igtf-bank" id="igtf-bank" disabled>
+                                            <option value="">&nbsp;</option>
                                             <?php foreach($banks as $bank) { ?>
                                                 <option value="<?= $bank['id'] ?>"><?= $bank['name'] ?></option>
                                             <?php } ?>

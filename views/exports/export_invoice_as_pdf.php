@@ -325,7 +325,7 @@ foreach($payment_methods as $payment_method){
     $pdf->Cell($payment_col_widths['rate'], 4, MyDecode($coinValues[$payment_method['coin']]), 0, 0, 'L');
     $pdf->Cell($payment_col_widths['bank'], 4, MyDecode($payment_method['bank']), 0, 0, 'L');
     $pdf->Cell($payment_col_widths['document_number'], 4, $payment_method['document_number'], 0, 0, 'L');
-    $pdf->Cell($payment_col_widths['bs_price'], 4, MyDecode($payment_method['price'] * $coinValues[$payment_method['coin']]), 0, 0, 'R');
+    $pdf->Cell($payment_col_widths['bs_price'], 4, MyDecode($payment_method['price'] * $coinValues[$payment_method['coin']]), 0, 0, 'L');
     $rowPosition += 3;
 }
 
@@ -338,14 +338,14 @@ if($igtf !== null){
     $pdf->SetFont('Times', '', 9);
     $rowPosition += 4;
     $pdf->SetXY(10, $upper_margin + 34 + $rowPosition);
-    $pdf->Cell(25, 4, MyDecode($igtf['payment_method']), 0, 0, 'L');
-    $pdf->Cell(18, 4, MyDecode($igtf['coin']), 0, 0, 'L');
-    $pdf->Cell(16, 4, MyDecode($igtf['price']), 0, 0, 'L');
-    $pdf->Cell(16, 4, MyDecode($coinValues[$igtf['coin']]), 0, 0, 'L');
-    $pdf->Cell(32, 4, MyDecode($igtf['bank']), 0, 0, 'L');
-    $pdf->Cell(15, 4, $igtf['document_number'], 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['type'], 4, MyDecode($igtf['payment_method']), 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['coin'], 4, MyDecode($igtf['coin']), 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['price'], 4, MyDecode($igtf['price']), 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['rate'], 4, MyDecode($coinValues[$igtf['coin']]), 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['bank'], 4, MyDecode($igtf['bank']), 0, 0, 'L');
+    $pdf->Cell($payment_col_widths['document_number'], 4, $igtf['document_number'], 0, 0, 'L');
     $igtfTotal = $igtf['price'] * $coinValues[$igtf['coin']];
-    $pdf->Cell(16, 4, MyDecode($igtfTotal), 0, 0, 'R');
+    $pdf->Cell($payment_col_widths['bs_price'], 4, MyDecode($igtfTotal), 0, 0, 'L');
     $rowPosition += 3;
 }
 

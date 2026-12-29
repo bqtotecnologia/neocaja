@@ -80,9 +80,7 @@ include '../../views/common/header.php';
 
     <div class="col-12 text-center mt-4">
         <h1 class="h1 text-black">Factura Nº <?= $target_invoice['invoice_number'] ?></h1>
-    </div>
-
-    
+    </div>    
 
     <div class="col-12 row justify-content-center px-4">
         <section class="col-12 row justify-content-center h6 bg-white py-3" style="border: 1px solid #d6d6d6ff !important">
@@ -148,7 +146,24 @@ include '../../views/common/header.php';
                         <?= $target_invoice['observation'] ?>
                     </span>
                 </div>
-                
+
+                <div class="row col-10 py-1 justify-content-start align-items-middle">
+                    <table class="w-auto table table-bordered border border-black text-center h6">
+                        <thead>
+                            <tr class="bg-theme text-white fw-bold">
+                                <th class="border border-black h5 fw-bold p-1 px-5" colspan="2">Tasas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach($coinValues as $name => $value) { ?>
+                                <tr class="">
+                                    <td class="bg-theme text-white fw-bold p-1 px-3 border"><?= $name ?></td>
+                                    <td class="p-1 border border-black px-3"><?= GetPrettyCiphers($value) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="row col-6 justify-content-center align-self-start">
@@ -338,7 +353,6 @@ include '../../views/common/header.php';
                                 <th>Punto de venta</th>
                                 <th>Número de Documento</th>
                                 <th>Monto</th>
-                                <th>Tasa</th>
                                 <th>Total</th>
                             </tr>
                         </thead>
@@ -379,12 +393,11 @@ include '../../views/common/header.php';
                                         <?php } ?>
                                     </td>
                                     <td class="text-right"><?= $method['price'] ?></td>
-                                    <td class="text-right"><?= $coinValues[$method['coin']] ?></td>
                                     <td class="text-right">Bs. <?= GetPrettyCiphers($total) ?></td>
                                 </tr>
                             <?php } ?>
                             <tr class="fw-bold text-right h5">
-                                <td colspan="7">Total:</td>
+                                <td colspan="6">Total:</td>
                                 <td>Bs. <?= GetPrettyCiphers($payments_total) ?></td>
                             </tr>
                         </tbody>
@@ -411,7 +424,6 @@ include '../../views/common/header.php';
                                     <th>Punto de venta</th>
                                     <th>Número de Documento</th>
                                     <th>Monto</th>
-                                    <th>Tasa</th>
                                     <th>Total</th>
                                 </tr>
                             </thead>
@@ -440,9 +452,8 @@ include '../../views/common/header.php';
                                             <?= $igtf['document_number'] ?>
                                         <?php } ?>
                                     </td>
-                                    <td class="text-right"><?= $igtf['price'] ?></td>
-                                    <td class="text-right"><?= $coinValues[$igtf['coin']] ?></td>
-                                    <td class="text-right">Bs. <?= floatval($igtf['price']) * $coinValues[$igtf['coin']] ?></td>
+                                    <td class="text-right"><?= GetPrettyCiphers($igtf['price']) ?></td>
+                                    <td class="text-right">Bs. <?= GetPrettyCiphers(floatval($igtf['price']) * $coinValues[$igtf['coin']]) ?></td>
                                 </tr>
                             </tbody>
                         </table>

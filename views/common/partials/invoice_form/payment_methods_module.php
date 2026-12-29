@@ -87,7 +87,7 @@
             }
         }               
 
-        salePointFinalIdx = 0
+        var salePointFinalIdx = 0
         const salePointSelect = document.getElementById('payment-salepoint-' + oldId)
 
         if(Object.keys(payment_method_field_block).includes(selectedPaymentMethod)){
@@ -105,8 +105,7 @@
             }
         }
 
-        salePointSelect.selectedIndex = salePointFinalIdx
-            
+        salePointSelect.selectedIndex = salePointFinalIdx            
     }
 
     function PaymentMethodSelecting(oldId, e){       

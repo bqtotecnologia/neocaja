@@ -2,7 +2,6 @@
     // CONTAINERS
     const invoiceContainer = document.getElementById('invoices')
     const debtContainer = document.getElementById('debt-container')
-    const debtContent = document.getElementById('debt-content')
     const scholarshipContainer = document.getElementById('scholarship')
     const companyContainer = document.getElementById('company')
     const periodButtonsContainer = document.getElementById('period-buttons-container')
@@ -22,12 +21,10 @@
     const coinHistories = {}
     const productIds = {}
     const currentPeriod = '<?= $currentPeriod['nombreperiodo'] ?>'
-    const retardMaxDay = parseInt('<?= $global_vars['Dia tope mora'] ?>')
     const retardPercent = parseFloat('<?= $global_vars['Porcentaje mora'] ?>')
-    const scholarship_with_retard = '<?= $global_vars['Becados pagan mora'] ?>' === '1' ? true : false
-    const igtf_rate = 0.03
+    const igtf_rate = parseFloat('<?= $global_vars['IGTF'] ?>') / 100
     const payment_method_blockable_fields = ['bank', 'salepoint', 'document']
-    
+
     
     // LISTS
     const payment_methods = []
@@ -50,7 +47,8 @@
     const igtf_total = document.getElementById('igtf-total')
 
     // LABELS
-    const igtf_total_label = document.getElementById('igtf-total-label')    
+    const igtf_total_bs = document.getElementById('igtf-total-bs')  
+    const igtf_total_usd = document.getElementById('igtf-total-usd')    
 
 
     // BUTTONS
@@ -84,17 +82,16 @@
     let debtData = ''   
     let paidMonths = {}
     let partialMonths = []
-    let target_payment = ''
     var currentDate = new Date()
     let currentMonth = currentDate.getMonth()
     let lastMonth = currentMonth
     let youngestPayableMonth = {}
     let oldestPayableMonth = {}
     let youngestPayablePeriod = null
-    let yearOfNextMonth = currentDate.getFullYear()
     let monthReached = false
     let nextPaymentMethod = 1
     let selectedPaymentMethod = ''
+    let selectedIGTFPaymentMethod = ''
     let scholarshipped = false
     let igtfVisible = false
     let payment_method_field_block = {}
