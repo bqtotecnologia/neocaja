@@ -9,10 +9,18 @@ import urllib3
 import urllib3.contrib.pyopenssl
 import ssl
 
+'''
+from selenium import webdriver
+
+from selenium.webdriver.chrome.options import Options
+''' 
+import logging
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
-    
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+from webdriver_manager.core.driver_cache import DriverCacheManager
 
 USD_XPATH = "//*[@id='dolar']//strong"
 EUR_XPATH = "//*[@id='euro']//strong"
@@ -65,14 +73,37 @@ def create_app():
         return f'{intPart}.{floatPart}'
 
     def GetValueDirectlyFromBCVWithSelenium():
-        driver = webdriver.Chrome()
-        driver.get(BCV_URL)
-        targetRate = driver.find_element(By.XPATH, USD_XPATH).text
-        driver.quit()
+        logger = logging.getLogger("automation_pipeline")
+        options = Options()
+        #options.add_argument("--headless=new")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--no-sandbox") 
+        options.add_argument("--disable-dev-shm-usage")
+        #options.add_argument("--remote-debugging-port=9222")
+        #options.add_argument("--window-size=1920,1080")
+        #cache_manager = DriverCacheManager(root_dir="/opt/app/driver_cache")
+        cache_manager = DriverCacheManager(root_dir=".")
+        driver_path = ChromeDriverManager(cache_manager=cache_manager).install()
+        service = Service(
+            executable_path=driver_path,
+            #log_output="/var/log/app/chromedriver_service.log"
+            log_output="C:/xampp/htdocs/neocaja/python/chromedriver_service.log"
+        )
 
-        result = {'success': True, 'result': FloatConvert(targetRate)}
-        return jsonify(result), 200    
+        result = ''
+        try:
+            driver = webdriver.Chrome(service=service, options=options)
+            logger.info("Browser session instantiated successfully.")
+            driver.get(BCV_URL)
+            result =FloatConvert(driver.find_element(By.XPATH, USD_XPATH).text)
+            driver.quit()
+        except Exception as execution_error:
+            result = f"Failed to initialize browser: {execution_error}"
 
+        result = {'success': True, 'result': result}
+        return jsonify(result), 200   
+
+            
     def GetValueDirectlyFromBCV(xpath):
         success = False
         urllib3.contrib.pyopenssl.inject_into_urllib3()

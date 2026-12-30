@@ -6,4 +6,6 @@ models/siacad_model.php
 images/payment_captures/*
 
 python/venv
+python/.wdm
+python/chromedriver_service.log
 python/__pycache__
