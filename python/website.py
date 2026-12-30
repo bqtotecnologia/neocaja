@@ -8,10 +8,15 @@ from lxml import etree
 import urllib3
 import urllib3.contrib.pyopenssl
 import ssl
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
     
 
 USD_XPATH = "//*[@id='dolar']//strong"
 EUR_XPATH = "//*[@id='euro']//strong"
+BCV_URL = "https://www.bcv.org.ve/glosario/cambio-oficial"
 
 def create_app():   
     app = Flask(__name__)
@@ -29,6 +34,10 @@ def create_app():
     @app.route('/usd')
     def GetUsdValue():
         return GetValueDirectlyFromBCV(USD_XPATH)    
+
+    @app.route('/usd2')
+    def GetUsdValueWithSelenium():
+        return GetValueDirectlyFromBCVWithSelenium() 
     
     @app.route('/eur')
     def GetEurValue():
@@ -54,6 +63,15 @@ def create_app():
             floatPart += '0'
 
         return f'{intPart}.{floatPart}'
+
+    def GetValueDirectlyFromBCVWithSelenium():
+        driver = webdriver.Chrome()
+        driver.get(BCV_URL)
+        targetRate = driver.find_element(By.XPATH, USD_XPATH).text
+        driver.quit()
+
+        result = {'success': True, 'result': FloatConvert(targetRate)}
+        return jsonify(result), 200    
 
     def GetValueDirectlyFromBCV(xpath):
         success = False
