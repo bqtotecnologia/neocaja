@@ -48,20 +48,6 @@
 
                     <!-- Student -->                  
                     <?php if(Auth::UserLevelIn(['Estudiante'])){ ?>
-                      <?php 
-                        include_once $_SERVER['DOCUMENT_ROOT'] . '/neocaja/models/notification_model.php';
-                        $pendingNotifications = $notification_model->GetPendingNotifications($_SESSION['neocaja_cedula'], $_SESSION['neocaja_cedula_letter']);
-                        ?>
-                      <li><a><i class="fa fa-bell"></i> Notificaciones 
-                        <?php if(count($pendingNotifications) > 0) { ?>
-                          <span class="mx-2 rounded-circle bg-danger px-2 py-1 text-center fw-bold"><?= count($pendingNotifications) ?></span>
-                        <?php } ?>
-                        <span class="fa fa-chevron-down"></span></a>
-                        <ul class="nav child_menu">
-                          <li><a href="<?= $base_url ?>/views/tables/search_notifications.php">Ver notificaciones</a></li>
-                        </ul>
-                      </li>
-
                       <li><a><i class="fa fa-usd"></i> Pagos <span class="fa fa-chevron-down"></span></a>
                         <ul class="nav child_menu">
                           <li><a href="<?= $base_url ?>/views/forms/pay_form.php">Pagar</a></li>
@@ -194,13 +180,6 @@
 
                     <!-- Tecnología -->
                     <?php if(Auth::UserLevelIn(['Super', 'Cajero', 'SENIAT', 'Administrador'])){ ?>
-                    <li><a><i class="fa fa-bell"></i> Notificaciones 
-                        <span class="fa fa-chevron-down"></span></a>
-                        <ul class="nav child_menu">
-                          <li><a href="<?= $base_url ?>/views/tables/search_notifications_by_account.php">Buscar por cliente</a></li>
-                        </ul>
-                      </li>
-
                       <?php if(Auth::UserLevelIn(['Super', 'SENIAT', 'Administrador'])){ ?>
                         <li><a><i class="fa fa-code"></i> Bitácora <span class="fa fa-chevron-down"></span></a>
                           <ul class="nav child_menu">

@@ -22,7 +22,7 @@ $periodDict = $siacad->GetperiodsAsDict(false);
         <h1 class="h1 text-black">Histórico de pagos realizados</h1>
     </div>
 
-    <div class="col-12 row justify-content-center px-4">
+    <div class="col-12 row justify-content-center px-1">
         <div class="col-12 row justify-content-center x_panel">            
             <?php $btn_url = $base_url . '/views/panel.php'; include_once '../layouts/backButton.php'; ?>
             <div class="table-responsive">

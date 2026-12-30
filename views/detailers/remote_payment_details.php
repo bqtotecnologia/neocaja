@@ -55,7 +55,7 @@ $invoice_model = new InvoiceModel();
 $target_account = $account_model->GetAccount($target_payment['account_id']);
 $target_period = $siacad->GetPeriodoById($target_payment['period']);
 $products = $invoice_model->GetConceptsOfInvoice($target_payment['invoice_id']);
-$usd = $coin_model->GetCoinPriceOfDateByName('Dólar', $target_payment['rate_date']);
+$coinValues = $coin_model->GetCoinValuesOfDate($target_payment['rate_date']);
 $periodDict = $siacad->GetperiodsAsDict(false);
 
 include '../../views/common/header.php';
@@ -131,7 +131,25 @@ include '../../views/common/header.php';
                             echo $display;
                         ?>
                     </span>
-                </div>              
+                </div>     
+                
+                <div class="row col-12 py-1 mt-3 justify-content-center align-items-middle">
+                    <table class="w-auto table table-bordered border border-black text-center h6">
+                        <thead>
+                            <tr class="bg-theme text-white fw-bold">
+                                <th class="border border-black h5 fw-bold p-1 px-5" colspan="2">Tasas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach($coinValues as $name => $value) { ?>
+                                <tr class="">
+                                    <td class="bg-theme text-white fw-bold p-1 px-3 border"><?= $name ?></td>
+                                    <td class="p-1 border border-black px-3"><?= GetPrettyCiphers($value) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="row col-12 col-xl-6 mt-3 mt-xl-0 justify-content-center align-self-start h5">               
@@ -233,7 +251,7 @@ include '../../views/common/header.php';
                             <?php $products_total = 0; ?>
                             <?php foreach($products as $product) { ?>
                                 <?php 
-                                    $total = round(floatval($product['price']) * floatval($usd['price']), 2); 
+                                    $total = round(floatval($product['price']) * floatval($coinValues['Dólar']), 2); 
                                     $products_total += $total; 
                                 ?>
                                 <tr class="text-center">

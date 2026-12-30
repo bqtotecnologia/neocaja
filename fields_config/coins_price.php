@@ -24,7 +24,7 @@ $coinPriceFields = [
         'size' => 4,
         'required' => true,
         'suspicious' => true,
-        'value' => '0',
+        'value' => '',
     ],
     [
         'name' => 'date',

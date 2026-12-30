@@ -55,9 +55,11 @@ $periods = $siacad->GetPeriodsByIdList($periods);
 <div class="row justify-content-center">
     <div class="col-12 text-center">
         <h1 class="h1 text-black">
-            <?=  isset($target_period) ? ('Facturas del periodo ' . $target_period['nombreperiodo']) : 'Buscar facturas por periodo' ?>
-            
-
+            <?php if($target_period === false) { ?>
+                Buscar facturas por periodo
+            <?php } else { ?>
+                Facturas del periodo <strong><?=  $target_period['nombreperiodo'] ?></strong>
+            <?php } ?>
         </h1>
     </div>    
     <div class="col-12 row justify-content-center px-4">
@@ -69,7 +71,7 @@ $periods = $siacad->GetPeriodsByIdList($periods);
                     </label>
                 </div>
                 <div class="col-8 col-md-3 px-2">
-                    <select class="select2" name="id">
+                    <select class="select2" name="id" required>
                         <option value="">&nbsp;</option>
                         <?php foreach($periods as $period) { ?>
                             <option value="<?= $period['idperiodo'] ?>" <?php if($target_period !== false) { if($target_period['idperiodo'] === $period['idperiodo']) echo 'selected'; } ?>>

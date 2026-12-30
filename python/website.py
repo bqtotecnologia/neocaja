@@ -23,20 +23,16 @@ def create_app():
     # To know if the API are working
     @app.route('/')
     def NeocajaWorking():
-        return 'Neocaja API working!'   
-    
+        return 'Neocaja API working!'    
 
-    # Extracting data directly from www.bcv.org
-    
+    # Extracting data directly from www.bcv.org    
     @app.route('/usd')
     def GetUsdValue():
-        return GetValueDirectlyFromBCV(USD_XPATH)
-    
+        return GetValueDirectlyFromBCV(USD_XPATH)    
     
     @app.route('/eur')
     def GetEurValue():
-        return GetValueDirectlyFromBCV(EUR_XPATH)
-    
+        return GetValueDirectlyFromBCV(EUR_XPATH)    
     
     # Getting VES value (always 1.000)
     @app.route('/ves')

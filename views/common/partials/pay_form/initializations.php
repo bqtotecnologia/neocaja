@@ -38,6 +38,7 @@
     const transferCaptureDisplayer = document.getElementById('transfer-capture-displayer')
     const productSelect = document.getElementById('product-select')
     const addProductBtn = document.getElementById('add-product-btn')
+    const proceedButton = document.getElementById('proceed-button')
 
     const maxCaptureSize = 1024 * 1024 // 1MB
     const availablePaymentMethods = ['mobile_payment', 'transfer']

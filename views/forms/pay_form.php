@@ -209,7 +209,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
             </div>
 
             <div class="row col-12 m-0 mt-4 justify-content-center align-items-center animated d-none" id ="proceed-button-container">
-                <button class="btn btn-success m-0 fw-bold mt-5" onclick="ConfirmProceed()" type="button">
+                <button class="btn btn-success m-0 fw-bold mt-5" id="proceed-button" onclick="ConfirmProceed()" type="button">
                     Proceder
                 </button>
             </div>
@@ -281,7 +281,7 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
                             <div class="row col m-0 o-0 justify-content-center">
                                 <img 
                                     onclick="MobilePaymentSelecting('<?= $mobile_payment['id'] ?>')"
-                                    class="m-0 p-0 d-none cursor-pointer bank_selecting_button mobile_payment_bank"
+                                    class="m-0 p-2 d-none cursor-pointer bank_selecting_button mobile_payment_bank"
                                     src="<?= $base_url ?>/images/banks/<?= $mobile_payment['image'] ?>" 
                                     alt="<?= $mobile_payment['bank'] ?>"                                    
                                     width="250" 
@@ -292,10 +292,10 @@ $mobile_payments = $mobile_payments_model->GetActiveMobilePayments();
 
                     <div class="row m-0 p-0 col-8 text-center mt-3 justify-content-center bank_selecting_container" id="transfer_banks">
                         <?php foreach($transfers as $transfer) { ?>
-                            <div class="row col m-0 o-0 justify-content-center">
+                            <div class="row col m-0 p-0 justify-content-center">
                                 <img 
                                     onclick="TransferSelecting('<?= $transfer['id'] ?>')"
-                                    class="m-0 p-0 d-none cursor-pointer bank_selecting_button transfer_bank"
+                                    class="m-0 p-2 d-none cursor-pointer bank_selecting_button transfer_bank"
                                     src="<?= $base_url ?>/images/banks/<?= $transfer['image'] ?>" 
                                     alt="<?= $transfer['bank'] ?>"                                    
                                     width="250" 

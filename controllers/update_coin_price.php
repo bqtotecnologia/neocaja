@@ -53,11 +53,11 @@ if($error === ''){
 }
 
 if($error === ''){
-    // Verificamos si el día actualizado es un Lunes, de ser así se le coloca esa misma tasa al domingo y sábado
-    if($cleanData['date']->format('D') === 'Mon'){
-        $cleanData['date']->modify('-1 day'); // Domingo
+    // Verificamos si el día actualizado es un Viernes, de ser así se le coloca esa misma tasa al domingo y sábado
+    if($cleanData['date']->format('D') === 'Fri'){
+        $cleanData['date']->modify('+1 day'); // Sábado
         $coin_model->UpdateCoinPriceOfDate($target_coin['id'], $cleanData['price'], $cleanData['date']->format('Y-m-d'));
-        $cleanData['date']->modify('-1 day'); // Sábado
+        $cleanData['date']->modify('+1 day'); // Domingo
         $coin_model->UpdateCoinPriceOfDate($target_coin['id'], $cleanData['price'], $cleanData['date']->format('Y-m-d'));
     }
 }

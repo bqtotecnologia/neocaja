@@ -45,6 +45,7 @@
                 studentIntents[period].foc++
         }
 
+        proceedButton.disabled = true
         if(Object.keys(studentIntents).length > 0){
            var result = await ValidateInvoiceAttempt(studentIntents, '<?= $target_account['id'] ?>')
            
@@ -53,6 +54,7 @@
         }
 
         if(error !== ''){
+            proceedButton.disabled = false
             Swal.fire({
                 title: "Acción inválida",
                 icon: 'warning',
